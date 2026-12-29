@@ -1,12 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  RefreshControl,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from "react-native";
 import { TrendingUp, Eye, Star, ChefHat, Calendar } from "lucide-react-native";
 import RecipeCreatorCard from "./RecipeCreatorCard";
 import { ClaimedRecipe } from "../utils/recipeTypes";

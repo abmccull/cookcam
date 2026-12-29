@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  Alert} from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity, SafeAreaView, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Alert } from "react-native";
 import { Mail, Lock, Eye, EyeOff, ChefHat } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
 
@@ -17,6 +7,7 @@ import BiometricLogin from "../components/BiometricLogin";
 import BiometricEnablementModal from "../components/BiometricEnablementModal";
 import BiometricAuthService from "../services/biometricAuth";
 import logger from "../utils/logger";
+import type { AppNavigation } from "../types/navigation";
 // import Animated, {
 //   useAnimatedStyle,
 //   useSharedValue,
@@ -26,7 +17,7 @@ import logger from "../utils/logger";
 // } from 'react-native-reanimated';
 
 interface LoginScreenProps {
-  navigation: unknown;
+  navigation: AppNavigation;
 }
 
 const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {

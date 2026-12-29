@@ -1,13 +1,5 @@
 import React, { useRef, useEffect } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  Animated,
-  Dimensions,
-} from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity, SafeAreaView, Animated, Dimensions } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../App";
 import AIChefIcon from "../components/AIChefIcon";

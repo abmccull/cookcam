@@ -10,10 +10,7 @@ import React, {
   useEffect,
   ReactNode} from "react";
 import * as SecureStore from "expo-secure-store";
-import {
-  cookCamApi,
-  SubscriptionTier,
-  CreatorRevenue} from "../services/cookCamApi";
+import { cookCamApi, SubscriptionTier, CreatorRevenue } from "../services/cookCamApi";
 import SubscriptionService from "../services/subscriptionService";
 import { useAuth } from "./AuthContext";
 import { useSubscriptionState, SubscriptionProduct } from "./SubscriptionState";
@@ -141,13 +138,20 @@ export function SubscriptionActionsProvider({
         const productsResponse =
           await subscriptionService.getAvailableProducts();
         const formattedProducts: SubscriptionProduct[] = productsResponse.map(
-          (product: unknown) => ({
+          (product: {
+            productId: string;
+            price?: string;
+            localizedPrice?: string;
+            currency?: string;
+            title?: string;
+            description?: string;
+          }) => ({
             productId: product.productId,
-            price: product.price,
-            localizedPrice: product.localizedPrice,
-            currency: product.currency,
-            title: product.title,
-            description: product.description,
+            price: product.price || "",
+            localizedPrice: product.localizedPrice || "",
+            currency: product.currency || "",
+            title: product.title || "",
+            description: product.description || "",
             tier: product.productId.includes("creator") ? "creator" : "regular",
             freeTrialPeriod: "3 days"}));
         dispatch({ type: "SET_PRODUCTS", products: formattedProducts });

@@ -71,6 +71,7 @@ const LoadingAnimation: React.FC<LoadingAnimationProps> = ({
         opacity.stop();
       };
     }
+    return undefined;
   }, [visible]);
 
   const defaultContent = getDefaultContent();

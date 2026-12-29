@@ -1,35 +1,16 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  Alert,
-  Animated,
-  StatusBar} from "react-native";
+import { View, Text, ScrollView, Alert, Animated, StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { useGamification} from "../context/GamificationContext";
+import { useGamification } from "../context/GamificationContext";
 import { useAuth } from "../context/AuthContext";
 import { cookCamApi } from "../services/cookCamApi";
 import LoadingAnimation from "../components/LoadingAnimation";
 import logger from "../utils/logger";
 import { useIngredientAnalysis } from "../hooks/useIngredientAnalysis";
-import {
-  getEmojiForIngredient,
-  getSmartIncrement,
-  getRandomReward} from "../data/ingredientReviewData";
-import {
-  ReviewHeader,
-  StatsRow,
-  IngredientCard,
-  AddIngredientButton,
-  AddIngredientModal,
-  MysteryBoxModal,
-  ContinueButton} from "../components/ingredientReview";
-import {
-  IngredientReviewScreenProps,
-  Ingredient,
-  MysteryReward} from "../types/ingredientReview";
+import { getEmojiForIngredient, getSmartIncrement, getRandomReward } from "../data/ingredientReviewData";
+import { ReviewHeader, StatsRow, IngredientCard, AddIngredientButton, AddIngredientModal, MysteryBoxModal, ContinueButton } from "../components/ingredientReview";
+import { IngredientReviewScreenProps, Ingredient, MysteryReward } from "../types/ingredientReview";
 import { tokens, mixins } from "../styles";
 
 const OptimizedIngredientReviewScreen: React.FC<IngredientReviewScreenProps> =

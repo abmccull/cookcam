@@ -1,7 +1,11 @@
 import { Router, Response } from 'express';
 import { authenticateUser, AuthenticatedRequest } from '../middleware/auth';
+import { validateApiKey } from '../middleware/security';
 import { logger } from '../utils/logger';
-import { subscriptionReconciliationService, runReconciliationJob } from '../jobs/subscriptionReconciliation';
+import {
+  subscriptionReconciliationService,
+  runReconciliationJob,
+} from '../jobs/subscriptionReconciliation';
 import { AppError } from '../utils/errors';
 import { asyncHandler } from '../middleware/errorHandler';
 
@@ -14,6 +18,7 @@ const router = Router();
 router.post(
   '/run',
   authenticateUser,
+  validateApiKey,
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.user!.id;
 
@@ -78,6 +83,7 @@ router.post(
 router.get(
   '/metrics',
   authenticateUser,
+  validateApiKey,
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     // TODO: Restrict to admins only
     const { supabase } = await import('../index');
@@ -135,9 +141,7 @@ router.get(
     // TODO: Restrict to admins only
     const { supabase } = await import('../index');
 
-    const { data: alerts, error } = await supabase
-      .from('reconciliation_alerts_view')
-      .select('*');
+    const { data: alerts, error } = await supabase.from('reconciliation_alerts_view').select('*');
 
     if (error) {
       throw new AppError('Failed to fetch reconciliation alerts', 500, 'DATABASE_ERROR');
@@ -152,4 +156,3 @@ router.get(
 );
 
 export default router;
-

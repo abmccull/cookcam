@@ -253,13 +253,13 @@ describe('Analytics Routes', () => {
         data: { total_xp: 100, level: 2 },
         error: null,
       });
-      
+
       // Mock analytics insert success
       mockUserClient.single.mockResolvedValueOnce({
         data: { xp_gained: 50, total_xp: 150, level: 2 },
         error: null,
       });
-      
+
       // Mock user update failure
       mockUserClient.single.mockResolvedValueOnce({
         data: null,

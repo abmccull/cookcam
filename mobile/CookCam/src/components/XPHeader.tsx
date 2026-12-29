@@ -1,11 +1,5 @@
 import React, { useEffect, useRef, useCallback, useMemo } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Animated,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated } from "react-native";
 import { User, Star } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
 import { useGamification } from "../context/GamificationContext";

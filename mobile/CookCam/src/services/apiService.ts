@@ -1,18 +1,14 @@
 // Note: AsyncStorage import kept for potential future use
 // import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  API_CONFIG,
-  API_ENDPOINTS,
-  API_ERROR_CODES,
-  SUCCESS_CODES,
-  LOG_API_REQUESTS,
-  LOG_API_RESPONSES,
-  LOG_API_ERRORS,
-} from "../config/api";
+import { API_CONFIG, API_ENDPOINTS, API_ERROR_CODES, SUCCESS_CODES, LOG_API_REQUESTS, LOG_API_RESPONSES, LOG_API_ERRORS } from "../config/api";
 import logger from "../utils/logger";
+import { secureStorage, SECURE_KEYS, STORAGE_KEYS } from "./secureStorage";
+import { asAxiosLikeError } from "../types/navigation";
 
 // Types
-export interface ApiResponse<T = unknown> {
+export type ApiPayload = Record<string, any>;
+
+export interface ApiResponse<T = ApiPayload> {
   success: boolean;
   data?: T;
   error?: string;
@@ -121,19 +117,20 @@ class ApiService {
   // Handle API errors
   private handleApiError(error: unknown, url: string): ApiError {
     let apiError: ApiError;
+    const err = asAxiosLikeError(error);
 
-    if (error.response) {
+    if (err.response) {
       // Server responded with error status
       apiError = {
         message:
-          error.response.data?.message ||
-          error.response.data?.error ||
+          err.response.data?.message ||
+          err.response.data?.error ||
           "Server error",
-        status: error.response.status,
-        code: error.response.data?.code,
-        details: error.response.data,
+        status: err.response.status,
+        code: err.response.data?.code,
+        details: err.response.data,
       };
-    } else if (error.request) {
+    } else if (err.request) {
       // Network error
       apiError = {
         message: "Network error. Please check your connection.",
@@ -142,7 +139,7 @@ class ApiService {
     } else {
       // Other error
       apiError = {
-        message: error.message || "An unexpected error occurred",
+        message: err.message || "An unexpected error occurred",
         code: "UNKNOWN_ERROR",
       };
     }
@@ -170,10 +167,11 @@ class ApiService {
   // Check if request should be retried
   private shouldRetry(error: unknown): boolean {
     // Retry on network errors or 5xx server errors
-    if (!error.response) {
+    const err = asAxiosLikeError(error);
+    if (!err.response) {
       return true;
     } // Network error
-    const status = error.response.status;
+    const status = err.response.status ?? 0;
     return status >= 500 && status < 600;
   }
 
@@ -253,7 +251,7 @@ class ApiService {
   }
 
   // GET request
-  async get<T = unknown>(
+  async get<T = ApiPayload>(
     endpoint: string,
     headers?: Record<string, string>,
   ): Promise<ApiResponse<T>> {
@@ -261,7 +259,7 @@ class ApiService {
   }
 
   // POST request
-  async post<T = unknown>(
+  async post<T = ApiPayload>(
     endpoint: string,
     data?: unknown,
     headers?: Record<string, string>,
@@ -270,7 +268,7 @@ class ApiService {
   }
 
   // PUT request
-  async put<T = unknown>(
+  async put<T = ApiPayload>(
     endpoint: string,
     data?: unknown,
     headers?: Record<string, string>,
@@ -279,7 +277,7 @@ class ApiService {
   }
 
   // DELETE request
-  async delete<T = unknown>(
+  async delete<T = ApiPayload>(
     endpoint: string,
     headers?: Record<string, string>,
   ): Promise<ApiResponse<T>> {

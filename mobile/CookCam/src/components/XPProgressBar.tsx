@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from "react";
-import { View, StyleSheet, Text, Animated } from "react-native";
+import { View, StyleSheet, Text, Animated, StyleProp, ViewStyle } from "react-native";
 import { useGamification } from "../context/GamificationContext";
 
 interface XPProgressBarProps {
   showLabels?: boolean;
   height?: number;
-  style?: unknown;
+  style?: StyleProp<ViewStyle>;
 }
 
 const XPProgressBar: React.FC<XPProgressBarProps> = ({

@@ -1,20 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Animated,
-  Alert,
-} from "react-native";
-import {
-  Camera,
-  Upload,
-  Check,
-  ChefHat,
-  Star,
-  Calendar,
-} from "lucide-react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Alert } from "react-native";
+import { Camera, Upload, Check, ChefHat, Star, Calendar } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
 import * as SecureStore from "expo-secure-store";

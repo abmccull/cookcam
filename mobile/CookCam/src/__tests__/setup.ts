@@ -1,6 +1,26 @@
 import "react-native-gesture-handler/jestSetup";
 import React from "react";
 
+jest.mock("expo-secure-store", () => ({
+  getItemAsync: jest.fn(async () => null),
+  setItemAsync: jest.fn(async () => undefined),
+  deleteItemAsync: jest.fn(async () => undefined),
+}));
+
+jest.mock("../services/secureStorage", () => ({
+  SECURE_KEYS: {
+    ACCESS_TOKEN: "access_token",
+    REFRESH_TOKEN: "refresh_token",
+  },
+  STORAGE_KEYS: {},
+  secureStorage: {
+    getSecureItem: jest.fn(async () => null),
+    setSecureItem: jest.fn(async () => undefined),
+    removeSecureItem: jest.fn(async () => undefined),
+    clearAllSecureData: jest.fn(async () => undefined),
+  },
+}));
+
 // Mock AsyncStorage
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
@@ -21,6 +41,15 @@ jest.mock("@expo/vector-icons", () => ({
   AntDesign: "MockedAntDesign",
 }));
 
+jest.mock("../config/env", () => ({
+  __esModule: true,
+  default: () => ({
+    SUPABASE_URL: "https://test.supabase.co",
+    SUPABASE_ANON_KEY: "test-anon-key",
+    API_BASE_URL: "http://localhost:3001",
+  }),
+}));
+
 // Mock Expo modules
 jest.mock("expo-constants", () => ({
   default: {
@@ -28,21 +57,12 @@ jest.mock("expo-constants", () => ({
       extra: {
         SUPABASE_URL: "https://test.supabase.co",
         SUPABASE_ANON_KEY: "test-anon-key",
+        API_BASE_URL: "http://localhost:3001",
       },
     },
   },
 }));
 
-// Mock Dimensions
-jest.mock("react-native", () => {
-  const RN = jest.requireActual("react-native");
-  return {
-    ...RN,
-    Dimensions: {
-      get: jest.fn(() => ({ width: 375, height: 812 })),
-    },
-  };
-});
 
 // Mock react-native-safe-area-context
 jest.mock("react-native-safe-area-context", () => {
@@ -71,7 +91,7 @@ jest.mock("@react-navigation/native", () => ({
 }));
 
 // Global test utilities
-(globalThis as unknown).console = {
+(globalThis as typeof globalThis & { console: Console }).console = {
   ...console,
   warn: jest.fn(),
   error: jest.fn(),

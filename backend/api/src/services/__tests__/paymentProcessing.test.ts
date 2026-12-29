@@ -43,10 +43,10 @@ class PaymentProcessingService {
     try {
       // 1. Get or create Stripe customer
       const customer = await this.getOrCreateCustomer(userId);
-      
+
       // 2. Attach payment method
       await this.attachPaymentMethod(customer.id, paymentMethodId);
-      
+
       // 3. Create subscription
       const subscription = await this.stripe.subscriptions.create({
         customer: customer.id,
@@ -134,10 +134,7 @@ class PaymentProcessingService {
         .eq('user_id', userId);
 
       // Downgrade user tier
-      await this.supabase
-        .from('users')
-        .update({ subscription_tier: 'free' })
-        .eq('id', userId);
+      await this.supabase.from('users').update({ subscription_tier: 'free' }).eq('id', userId);
 
       return { success: true, message: 'Subscription canceled successfully' };
     } catch (error) {
@@ -157,10 +154,10 @@ class PaymentProcessingService {
 
   private getTierFromPrice(priceId: string): string {
     const tierMap: Record<string, string> = {
-      'price_premium_monthly': 'premium',
-      'price_premium_yearly': 'premium',
-      'price_creator_monthly': 'creator',
-      'price_creator_yearly': 'creator',
+      price_premium_monthly: 'premium',
+      price_premium_yearly: 'premium',
+      price_creator_monthly: 'creator',
+      price_creator_yearly: 'creator',
     };
     return tierMap[priceId] || 'free';
   }
@@ -202,10 +199,7 @@ class PaymentProcessingService {
       .single();
 
     if (sub) {
-      await this.supabase
-        .from('users')
-        .update({ subscription_tier: 'free' })
-        .eq('id', sub.user_id);
+      await this.supabase.from('users').update({ subscription_tier: 'free' }).eq('id', sub.user_id);
     }
 
     return { success: true, message: 'Subscription deleted' };
@@ -219,7 +213,7 @@ class PaymentProcessingService {
   private async handlePaymentFailed(invoice: any) {
     // Handle failed payment - notify user, update status, etc.
     const subscription = invoice.subscription;
-    
+
     await this.supabase
       .from('subscriptions')
       .update({ status: 'past_due' })
@@ -248,14 +242,18 @@ describe('Payment Processing Service - Production Ready', () => {
         customer: 'cus_test123',
       });
 
-      mockSupabase.from().insert().select().single.mockResolvedValue({
-        data: {
-          id: 'db_sub_123',
-          user_id: mockUsers.free.id,
-          tier: 'premium',
-          status: 'active',
-        },
-      });
+      mockSupabase
+        .from()
+        .insert()
+        .select()
+        .single.mockResolvedValue({
+          data: {
+            id: 'db_sub_123',
+            user_id: mockUsers.free.id,
+            tier: 'premium',
+            status: 'active',
+          },
+        });
 
       const result = await service.createSubscription(
         mockUsers.free.id,
@@ -274,9 +272,7 @@ describe('Payment Processing Service - Production Ready', () => {
     });
 
     it('should handle payment method attachment failures', async () => {
-      mockStripe.subscriptions.create.mockRejectedValue(
-        new Error('Your card was declined')
-      );
+      mockStripe.subscriptions.create.mockRejectedValue(new Error('Your card was declined'));
 
       const result = await service.createSubscription(
         mockUsers.free.id,
@@ -296,9 +292,11 @@ describe('Payment Processing Service - Production Ready', () => {
         current_period_end: Math.floor(Date.now() / 1000) + 2592000,
       });
 
-      mockSupabase.from().insert().select().single.mockRejectedValue(
-        new Error('Database connection failed')
-      );
+      mockSupabase
+        .from()
+        .insert()
+        .select()
+        .single.mockRejectedValue(new Error('Database connection failed'));
 
       const result = await service.createSubscription(
         mockUsers.free.id,
@@ -318,7 +316,7 @@ describe('Payment Processing Service - Production Ready', () => {
 
     it('should process subscription created webhook', async () => {
       const webhookPayload = JSON.stringify(mockStripeEvents.subscriptionCreated);
-      
+
       mockStripe.webhooks.constructEvent.mockReturnValue(mockStripeEvents.subscriptionCreated);
       mockSupabase.from().update().eq.mockResolvedValue({ data: {}, error: null });
 
@@ -331,12 +329,16 @@ describe('Payment Processing Service - Production Ready', () => {
 
     it('should process subscription canceled webhook', async () => {
       const webhookPayload = JSON.stringify(mockStripeEvents.subscriptionCanceled);
-      
+
       mockStripe.webhooks.constructEvent.mockReturnValue(mockStripeEvents.subscriptionCanceled);
       mockSupabase.from().update().eq.mockResolvedValue({ data: {}, error: null });
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { user_id: mockUsers.premium.id },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { user_id: mockUsers.premium.id },
+        });
 
       const result = await service.handleWebhook('test_signature', webhookPayload);
 
@@ -378,9 +380,14 @@ describe('Payment Processing Service - Production Ready', () => {
 
   describe('Subscription Cancellation', () => {
     it('should cancel active subscription', async () => {
-      mockSupabase.from().select().eq().eq().single.mockResolvedValue({
-        data: { stripe_subscription_id: 'sub_test123' },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .eq()
+        .single.mockResolvedValue({
+          data: { stripe_subscription_id: 'sub_test123' },
+        });
 
       mockStripe.subscriptions.update.mockResolvedValue({
         id: 'sub_test123',
@@ -389,10 +396,7 @@ describe('Payment Processing Service - Production Ready', () => {
 
       mockSupabase.from().update().eq.mockResolvedValue({ data: {}, error: null });
 
-      const result = await service.cancelSubscription(
-        mockUsers.premium.id,
-        'No longer needed'
-      );
+      const result = await service.cancelSubscription(mockUsers.premium.id, 'No longer needed');
 
       expect(result.success).toBe(true);
       expect(result.message).toContain('canceled successfully');
@@ -417,13 +421,16 @@ describe('Payment Processing Service - Production Ready', () => {
     });
 
     it('should handle Stripe cancellation failures', async () => {
-      mockSupabase.from().select().eq().eq().single.mockResolvedValue({
-        data: { stripe_subscription_id: 'sub_test123' },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .eq()
+        .single.mockResolvedValue({
+          data: { stripe_subscription_id: 'sub_test123' },
+        });
 
-      mockStripe.subscriptions.update.mockRejectedValue(
-        new Error('Subscription already canceled')
-      );
+      mockStripe.subscriptions.update.mockRejectedValue(new Error('Subscription already canceled'));
 
       const result = await service.cancelSubscription(mockUsers.premium.id);
 
@@ -434,9 +441,7 @@ describe('Payment Processing Service - Production Ready', () => {
 
   describe('Error Handling & Edge Cases', () => {
     it('should handle network timeouts', async () => {
-      mockStripe.subscriptions.create.mockRejectedValue(
-        new Error('Request timeout')
-      );
+      mockStripe.subscriptions.create.mockRejectedValue(new Error('Request timeout'));
 
       const result = await service.createSubscription(
         mockUsers.free.id,
@@ -449,13 +454,11 @@ describe('Payment Processing Service - Production Ready', () => {
     });
 
     it('should handle concurrent subscription creation attempts', async () => {
-      const promises = Array(3).fill(null).map(() =>
-        service.createSubscription(
-          mockUsers.free.id,
-          'price_premium_monthly',
-          'pm_test123'
-        )
-      );
+      const promises = Array(3)
+        .fill(null)
+        .map(() =>
+          service.createSubscription(mockUsers.free.id, 'price_premium_monthly', 'pm_test123')
+        );
 
       mockStripe.subscriptions.create.mockResolvedValue({
         id: 'sub_concurrent',
@@ -464,14 +467,18 @@ describe('Payment Processing Service - Production Ready', () => {
         current_period_end: Math.floor(Date.now() / 1000) + 2592000,
       });
 
-      mockSupabase.from().insert().select().single.mockResolvedValue({
-        data: { id: 'db_sub_concurrent' },
-      });
+      mockSupabase
+        .from()
+        .insert()
+        .select()
+        .single.mockResolvedValue({
+          data: { id: 'db_sub_concurrent' },
+        });
 
       const results = await Promise.all(promises);
-      
+
       // At least one should succeed
-      expect(results.some(r => r.success)).toBe(true);
+      expect(results.some((r) => r.success)).toBe(true);
     });
 
     it('should validate subscription tier mapping', async () => {
@@ -495,13 +502,17 @@ describe('Payment Processing Service - Production Ready', () => {
       };
 
       mockStripe.subscriptions.create.mockResolvedValue(subscriptionData);
-      mockSupabase.from().insert().select().single.mockResolvedValue({
-        data: {
-          stripe_subscription_id: subscriptionData.id,
-          status: subscriptionData.status,
-          tier: 'premium',
-        },
-      });
+      mockSupabase
+        .from()
+        .insert()
+        .select()
+        .single.mockResolvedValue({
+          data: {
+            stripe_subscription_id: subscriptionData.id,
+            status: subscriptionData.status,
+            tier: 'premium',
+          },
+        });
 
       const result = await service.createSubscription(
         mockUsers.free.id,

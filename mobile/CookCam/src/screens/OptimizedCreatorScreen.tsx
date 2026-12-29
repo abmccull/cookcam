@@ -1,56 +1,22 @@
 import React, {useRef, useEffect, useCallback } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
-  Animated,
-  Share,
-  Alert,
-  Clipboard,
-  Linking,
-  ActivityIndicator,
-  RefreshControl} from "react-native";
-import {
-  _Crown,
-  _Sparkles,
-  _CheckCircle,
-  _Info,
-  _Lock,
-  _ChefHat,
-  _Play,
-  RefreshCw,
-  _TrendingUp,
-  _Star} from "lucide-react-native";
+import { View, Text, ScrollView, TouchableOpacity, Animated, Share, Alert, Clipboard, Linking, ActivityIndicator, RefreshControl } from "react-native";
+import { RefreshCw } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
 import { useSubscription } from "../context/SubscriptionContext";
 import * as Haptics from "expo-haptics";
-import { useGamification} from "../context/GamificationContext";
+import { useGamification } from "../context/GamificationContext";
 import logger from "../utils/logger";
 import StripeConnectService from "../services/StripeConnectService";
 import { useCreatorData } from "../hooks/useCreatorData";
-import {
-  getCurrentTier,
-  getNextTier,
-  calculateProgressToNext,
-  getCreatorShareableLink,
-  creatorTips,
-  _successStories,
-  getCreatorTiers} from "../data/creatorData";
-import {
-  CreatorTierCard,
-  CreatorLinkSection,
-  PayoutSection,
-  AnalyticsSection,
-  CreatorTipsSection} from "../components/creator";
+import { getCurrentTier, getNextTier, calculateProgressToNext, getCreatorShareableLink, creatorTips, getCreatorTiers } from "../data/creatorData";
+import { CreatorTierCard, CreatorLinkSection, PayoutSection, AnalyticsSection, CreatorTipsSection } from "../components/creator";
 import { CreatorScreenProps } from "../types/creator";
 import { tokens, mixins } from "../styles";
 
 const OptimizedCreatorScreen: React.FC<CreatorScreenProps> = React.memo(
   ({ navigation }) => {
     const { user } = useAuth();
-    const { _addXP } = useGamification();
+    const { addXP: _addXP } = useGamification();
     const { state: subscriptionState, isCreator } = useSubscription();
 
     // Animation refs

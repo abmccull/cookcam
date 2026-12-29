@@ -1,29 +1,8 @@
 import React, { useState, useEffect,useRef } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  Animated,
-  Dimensions,
-  ImageBackground,
-  Alert} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Animated, Dimensions, Alert } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../App";
-import {
-  Camera,
-  ChefHat,
-  Heart,
-  Trophy,
-  Plus,
-  Zap,
-  Flame,
-  Star,
-  _Users,
-  TrendingUp,
-  _Gift,
-  Calendar} from "lucide-react-native";
+import { Camera, ChefHat, Heart, Trophy, Plus, Zap, Flame, Star, TrendingUp, Calendar } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 
 // Context and services
@@ -57,7 +36,7 @@ interface MainScreenProps {
 
 const MainScreen: React.FC<MainScreenProps> = ({ navigation }) => {
   const { user } = useAuth();
-  const { xp, _level, streak, badges, addXP, levelProgress, nextLevelXP } =
+  const { xp, streak, badges, addXP, levelProgress, nextLevelXP } =
     useGamification();
 
   // State - only for UI interactions, no mock data

@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { supabase } from '../index';
 import axios from 'axios';
 import { logger } from '../utils/logger';
+import { authenticateUser } from '../middleware/auth';
+import { clampPagination } from '../utils/pagination';
 
 const router = Router();
 
@@ -164,7 +166,7 @@ router.get('/usda/search', async (req, res) => {
 });
 
 // POST /api/ingredients/:id/sync-usda - Sync ingredient with USDA data
-router.post('/:id/sync-usda', async (req, res) => {
+router.post('/:id/sync-usda', authenticateUser, async (req, res) => {
   try {
     const { id } = req.params;
     logger.info(`🔄 Starting USDA sync for ingredient ID: ${id}`);
@@ -290,8 +292,8 @@ router.post('/:id/sync-usda', async (req, res) => {
 // GET /api/ingredients - Get all ingredients (paginated)
 router.get('/', async (req, res) => {
   try {
-    const { page = 1, limit = 20, category } = req.query;
-    const offset = (parseInt(page as string) - 1) * parseInt(limit as string);
+    const { category } = req.query;
+    const { page, limit, offset } = clampPagination(req.query);
 
     let query = supabase.from('ingredients').select('*', { count: 'exact' }).order('name');
 
@@ -299,10 +301,7 @@ router.get('/', async (req, res) => {
       query = query.eq('category', category);
     }
 
-    const { data, error, count } = await query.range(
-      offset,
-      offset + parseInt(limit as string) - 1
-    );
+    const { data, error, count } = await query.range(offset, offset + limit - 1);
 
     if (error) {
       logger.error('Database error:', error);
@@ -317,10 +316,10 @@ router.get('/', async (req, res) => {
       data: {
         ingredients: data || [],
         pagination: {
-          page: parseInt(page as string),
-          limit: parseInt(limit as string),
+          page,
+          limit,
           total: count || 0,
-          totalPages: Math.ceil((count || 0) / parseInt(limit as string)),
+          totalPages: Math.ceil((count || 0) / limit),
         },
       },
     });

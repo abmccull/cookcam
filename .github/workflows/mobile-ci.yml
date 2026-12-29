@@ -12,8 +12,8 @@ on:
       - 'mobile/CookCam/**'
 
 env:
-  NODE_VERSION: '18.x'
-  EXPO_VERSION: '~49.0.0'
+  NODE_VERSION: '20.x'
+  EXPO_VERSION: '~54.0.0'
 
 jobs:
   lint:
@@ -33,12 +33,11 @@ jobs:
 
       - name: Install dependencies
         working-directory: mobile/CookCam
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Run ESLint
         working-directory: mobile/CookCam
-        run: npm run lint || echo "Linting completed with warnings"
-        continue-on-error: true
+        run: npm run lint
 
       - name: TypeScript type check
         working-directory: mobile/CookCam
@@ -61,12 +60,11 @@ jobs:
 
       - name: Install dependencies
         working-directory: mobile/CookCam
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Run tests
         working-directory: mobile/CookCam
-        run: npm test || echo "Tests not yet implemented"
-        continue-on-error: true
+        run: npm test -- --watchAll=false --coverage=false --forceExit
 
   build-preview:
     name: Build Preview (EAS)
@@ -93,7 +91,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: mobile/CookCam
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Build preview
         if: ${{ secrets.EXPO_TOKEN != '' }}
@@ -131,7 +129,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: mobile/CookCam
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Publish OTA update (staging)
         if: ${{ secrets.EXPO_TOKEN != '' }}
@@ -171,7 +169,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: mobile/CookCam
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Get version
         id: version

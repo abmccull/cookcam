@@ -165,22 +165,24 @@ export const createMockOpenAI = () => ({
   chat: {
     completions: {
       create: jest.fn().mockResolvedValue({
-        choices: [{
-          message: {
-            content: JSON.stringify({
-              title: 'Generated Recipe',
-              ingredients: ['ingredient 1', 'ingredient 2'],
-              instructions: ['Step 1', 'Step 2'],
-            }),
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                title: 'Generated Recipe',
+                ingredients: ['ingredient 1', 'ingredient 2'],
+                instructions: ['Step 1', 'Step 2'],
+              }),
+            },
           },
-        }],
+        ],
       }),
     },
   },
 });
 
 // Helper to wait for async operations
-export const waitFor = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+export const waitFor = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Database state helpers
 export const cleanDatabase = async (supabase: SupabaseClient) => {

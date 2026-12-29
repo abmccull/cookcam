@@ -1,7 +1,11 @@
 import request from 'supertest';
 import express from 'express';
 import authRouter from '../auth';
-import { createMockSupabaseClient, createMockRequest, createMockResponse } from '../../__tests__/utils/testHelpers';
+import {
+  createMockSupabaseClient,
+  createMockRequest,
+  createMockResponse,
+} from '../../__tests__/utils/testHelpers';
 import { mockUsers } from '../../__tests__/utils/mockData';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
@@ -56,14 +60,15 @@ describe('Authentication Routes - Comprehensive', () => {
         error: null,
       });
 
-      mockSupabaseClient.from().insert().mockResolvedValue({
-        data: [{ id: 'new-user-id', email: validSignupData.email }],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .mockResolvedValue({
+          data: [{ id: 'new-user-id', email: validSignupData.email }],
+          error: null,
+        });
 
-      const response = await request(app)
-        .post('/auth/signup')
-        .send(validSignupData);
+      const response = await request(app).post('/auth/signup').send(validSignupData);
 
       expect(response.status).toBe(201);
       expect(response.body.success).toBe(true);
@@ -85,9 +90,7 @@ describe('Authentication Routes - Comprehensive', () => {
         error: { message: 'User already registered' },
       });
 
-      const response = await request(app)
-        .post('/auth/signup')
-        .send(validSignupData);
+      const response = await request(app).post('/auth/signup').send(validSignupData);
 
       expect(response.status).toBe(400);
       expect(response.body.error).toContain('already registered');
@@ -126,14 +129,15 @@ describe('Authentication Routes - Comprehensive', () => {
         error: null,
       });
 
-      mockSupabaseClient.from().insert().mockResolvedValue({
-        data: null,
-        error: { message: 'Profile creation failed' },
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .mockResolvedValue({
+          data: null,
+          error: { message: 'Profile creation failed' },
+        });
 
-      const response = await request(app)
-        .post('/auth/signup')
-        .send(validSignupData);
+      const response = await request(app).post('/auth/signup').send(validSignupData);
 
       expect(response.status).toBe(500);
       expect(response.body.error).toContain('profile creation failed');
@@ -170,9 +174,7 @@ describe('Authentication Routes - Comprehensive', () => {
         error: null,
       });
 
-      const response = await request(app)
-        .post('/auth/login')
-        .send(validLoginData);
+      const response = await request(app).post('/auth/login').send(validLoginData);
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
@@ -187,12 +189,10 @@ describe('Authentication Routes - Comprehensive', () => {
         error: { message: 'Invalid login credentials' },
       });
 
-      const response = await request(app)
-        .post('/auth/login')
-        .send({
-          email: validLoginData.email,
-          password: 'WrongPassword',
-        });
+      const response = await request(app).post('/auth/login').send({
+        email: validLoginData.email,
+        password: 'WrongPassword',
+      });
 
       expect(response.status).toBe(401);
       expect(response.body.error).toContain('Invalid credentials');
@@ -204,9 +204,7 @@ describe('Authentication Routes - Comprehensive', () => {
         error: { message: 'Email not confirmed' },
       });
 
-      const response = await request(app)
-        .post('/auth/login')
-        .send(validLoginData);
+      const response = await request(app).post('/auth/login').send(validLoginData);
 
       expect(response.status).toBe(401);
       expect(response.body.error).toContain('verify your email');
@@ -233,9 +231,7 @@ describe('Authentication Routes - Comprehensive', () => {
         error: null,
       });
 
-      await request(app)
-        .post('/auth/login')
-        .send(validLoginData);
+      await request(app).post('/auth/login').send(validLoginData);
 
       expect(mockSupabaseClient.from().update).toHaveBeenCalledWith({
         last_login: expect.any(String),
@@ -250,20 +246,16 @@ describe('Authentication Routes - Comprehensive', () => {
 
       // Simulate multiple failed attempts
       for (let i = 0; i < 5; i++) {
-        await request(app)
-          .post('/auth/login')
-          .send({
-            email: validLoginData.email,
-            password: 'WrongPassword',
-          });
-      }
-
-      const response = await request(app)
-        .post('/auth/login')
-        .send({
+        await request(app).post('/auth/login').send({
           email: validLoginData.email,
           password: 'WrongPassword',
         });
+      }
+
+      const response = await request(app).post('/auth/login').send({
+        email: validLoginData.email,
+        password: 'WrongPassword',
+      });
 
       expect(response.status).toBe(429);
       expect(response.body.error).toContain('Too many failed attempts');
@@ -384,7 +376,7 @@ describe('Authentication Routes - Comprehensive', () => {
   describe('POST /auth/reset-password', () => {
     it('should reset password with valid token', async () => {
       const newPassword = 'NewSecurePassword123!';
-      
+
       mockSupabaseClient.auth.updateUser.mockResolvedValue({
         data: { user: { id: mockUsers.free.id } },
         error: null,
@@ -473,39 +465,33 @@ describe('Authentication Routes - Comprehensive', () => {
   describe('Security Features', () => {
     describe('Password validation', () => {
       it('should require minimum length', async () => {
-        const response = await request(app)
-          .post('/auth/signup')
-          .send({
-            email: 'test@example.com',
-            password: '1234567', // Too short
-            name: 'Test User',
-          });
+        const response = await request(app).post('/auth/signup').send({
+          email: 'test@example.com',
+          password: '1234567', // Too short
+          name: 'Test User',
+        });
 
         expect(response.status).toBe(400);
         expect(response.body.error).toContain('8 characters');
       });
 
       it('should require uppercase letter', async () => {
-        const response = await request(app)
-          .post('/auth/signup')
-          .send({
-            email: 'test@example.com',
-            password: 'lowercase123!',
-            name: 'Test User',
-          });
+        const response = await request(app).post('/auth/signup').send({
+          email: 'test@example.com',
+          password: 'lowercase123!',
+          name: 'Test User',
+        });
 
         expect(response.status).toBe(400);
         expect(response.body.error).toContain('uppercase');
       });
 
       it('should require special character', async () => {
-        const response = await request(app)
-          .post('/auth/signup')
-          .send({
-            email: 'test@example.com',
-            password: 'Password123',
-            name: 'Test User',
-          });
+        const response = await request(app).post('/auth/signup').send({
+          email: 'test@example.com',
+          password: 'Password123',
+          name: 'Test User',
+        });
 
         expect(response.status).toBe(400);
         expect(response.body.error).toContain('special character');
@@ -514,12 +500,10 @@ describe('Authentication Routes - Comprehensive', () => {
 
     describe('Input sanitization', () => {
       it('should sanitize email input', async () => {
-        const response = await request(app)
-          .post('/auth/login')
-          .send({
-            email: '  TEST@EXAMPLE.COM  ',
-            password: 'Password123!',
-          });
+        const response = await request(app).post('/auth/login').send({
+          email: '  TEST@EXAMPLE.COM  ',
+          password: 'Password123!',
+        });
 
         expect(mockSupabaseClient.auth.signInWithPassword).toHaveBeenCalledWith({
           email: 'test@example.com',
@@ -528,12 +512,10 @@ describe('Authentication Routes - Comprehensive', () => {
       });
 
       it('should prevent SQL injection attempts', async () => {
-        const response = await request(app)
-          .post('/auth/login')
-          .send({
-            email: "'; DROP TABLE users; --",
-            password: 'password',
-          });
+        const response = await request(app).post('/auth/login').send({
+          email: "'; DROP TABLE users; --",
+          password: 'password',
+        });
 
         expect(response.status).toBe(400);
         expect(response.body.error).toContain('valid email');
@@ -557,12 +539,10 @@ describe('Authentication Routes - Comprehensive', () => {
           error: null,
         });
 
-        const response = await request(app)
-          .post('/auth/login')
-          .send({
-            email: mockUsers.free.email,
-            password: 'Password123!',
-          });
+        const response = await request(app).post('/auth/login').send({
+          email: mockUsers.free.email,
+          password: 'Password123!',
+        });
 
         expect(response.headers['set-cookie'][0]).toContain('Secure');
         expect(response.headers['set-cookie'][0]).toContain('HttpOnly');

@@ -12,7 +12,7 @@ on:
       - 'backend/api/**'
 
 env:
-  NODE_VERSION: '18.x'
+  NODE_VERSION: '20.x'
 
 jobs:
   lint:
@@ -63,8 +63,7 @@ jobs:
 
       - name: Run tests
         working-directory: backend/api
-        run: npm test || echo "Tests not yet implemented"
-        continue-on-error: true
+        run: npm test -- --coverage=false --forceExit
 
   build:
     name: Build

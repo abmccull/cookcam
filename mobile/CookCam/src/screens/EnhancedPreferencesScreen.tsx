@@ -1,47 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Alert,
-  TextInput,
-  Modal,
-  Animated,
-  Dimensions,
-  StatusBar,
-  Platform} from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, TextInput, Modal, Animated, Dimensions, StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  _Users,
-  _ChefHat,
-  _Clock,
-  _Utensils,
-  _Flame,
-  _Zap,
-  X,
-  Check,
-  _ArrowRight,
-  ChevronRight,
-  ChevronLeft,
-  SkipForward,
-  Star,
-  Trophy,
-  Globe,
-  _Plus} from "lucide-react-native";
+import { X, Check, ChevronRight, ChevronLeft, SkipForward, Star, Trophy, Globe } from "lucide-react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { RootStackParamList } from "../App";
-import {
-  scale,
-  verticalScale,
-  moderateScale,
-  responsive} from "../utils/responsive";
+import { scale, verticalScale, moderateScale, responsive } from "../utils/responsive";
 import * as Haptics from "expo-haptics";
 import { useAuth } from "../context/AuthContext";
 import KitchenApplianceIcon from "../components/KitchenApplianceIcon";
 import ServingSizeIcon from "../components/ServingSizeIcon";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
 
 const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -70,7 +39,7 @@ interface Appliance {
 const EnhancedPreferencesScreen: React.FC<EnhancedPreferencesScreenProps> = ({
   navigation,
   route}) => {
-  const { ingredients, imageUri } = route.params;
+  const { ingredients } = route.params || {};
   const { user } = useAuth();
   const { addXP, unlockBadge } = useGamification();
 
@@ -356,17 +325,17 @@ const EnhancedPreferencesScreen: React.FC<EnhancedPreferencesScreenProps> = ({
   const loadUserDefaults = () => {
     if (user) {
       // Load saved preferences from user profile using optional chaining
-      const defaultServing = (user as unknown).default_serving_size || 2;
+      const defaultServing = (user as { default_serving_size?: number }).default_serving_size || 2;
       const defaultOption =
         servingOptions.find((opt) => opt.value === defaultServing) ||
         servingOptions[1];
       setSelectedServing(defaultOption);
 
-      setMealPrepEnabled((user as unknown).meal_prep_enabled || false);
-      setMealPrepPortions((user as unknown).default_meal_prep_count || 4);
+      setMealPrepEnabled((user as { meal_prep_enabled?: boolean }).meal_prep_enabled || false);
+      setMealPrepPortions((user as { default_meal_prep_count?: number }).default_meal_prep_count || 4);
 
       // Load kitchen appliances
-      const userAppliances = (user as unknown).kitchen_appliances;
+      const userAppliances = (user as { kitchen_appliances?: string[] }).kitchen_appliances;
       if (userAppliances && Array.isArray(userAppliances)) {
         setAppliances((prev) =>
           prev.map((appliance) => ({
@@ -520,19 +489,19 @@ const EnhancedPreferencesScreen: React.FC<EnhancedPreferencesScreenProps> = ({
     setTimeout(() => handleNext(), 300);
   };
 
-  const isOptionSelected = (option: unknown): boolean => {
+  const isOptionSelected = (option: string | { value?: string }): boolean => {
     const step = steps[currentStep];
 
     if (step.id === "mealtype") {
-      return mealType === option.value;
+      return mealType === (typeof option === "string" ? option : option.value);
     } else if (step.id === "dietary") {
-      return dietary.includes(option);
+      return dietary.includes(typeof option === "string" ? option : option.value || "");
     } else if (step.id === "cuisine") {
-      return cuisine.includes(option);
+      return cuisine.includes(typeof option === "string" ? option : option.value || "");
     } else if (step.id === "time") {
-      return cookingTime === option.value;
+      return cookingTime === (typeof option === "string" ? option : option.value);
     } else if (step.id === "difficulty") {
-      return difficulty === option.value;
+      return difficulty === (typeof option === "string" ? option : option.value);
     }
 
     return false;
@@ -628,14 +597,10 @@ const EnhancedPreferencesScreen: React.FC<EnhancedPreferencesScreenProps> = ({
 
     // Navigate after animation
     setTimeout(() => {
-      navigation.navigate("MainTabs", {
-        screen: "HomeStack",
-        params: {
-          screen: "RecipeCards",
-          params: {
-            ingredients,
-            imageUri,
-            preferences}}});
+      navigation.navigate("RecipeCards", {
+        ingredients: (ingredients || []) as Array<string | { name?: string }>,
+        preferences,
+      });
     }, 1500);
   };
 
@@ -830,14 +795,14 @@ const EnhancedPreferencesScreen: React.FC<EnhancedPreferencesScreenProps> = ({
 
     return (
       <View style={styles.singleChoiceContainer}>
-        {step.options?.map((option: unknown, index: number) => (
+        {step.options?.map((option: { value?: string; label?: string; subtitle?: string }, index: number) => (
           <TouchableOpacity
             key={`${step.id}-${index}-${option.value}`}
             style={[
               styles.singleOption,
               isOptionSelected(option) && styles.selectedSingleOption,
             ]}
-            onPress={() => selectSingleOption(option.value)}
+            onPress={() => selectSingleOption(option.value || "")}
           >
             <View style={styles.optionContent}>
               <Text

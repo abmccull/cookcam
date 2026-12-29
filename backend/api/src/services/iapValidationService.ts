@@ -6,7 +6,7 @@ import { getEnv } from '../config/env';
 
 /**
  * Enhanced IAP Validation Service
- * 
+ *
  * Features:
  * - Transaction ID deduplication
  * - Retry logic with exponential backoff
@@ -68,7 +68,10 @@ export class IAPValidationService {
           success: existingValidation.status === 'valid',
           transactionId: existingValidation.transaction_id,
           environment: existingValidation.environment as 'sandbox' | 'production',
-          error: existingValidation.status === 'invalid' ? 'Receipt already validated as invalid' : undefined,
+          error:
+            existingValidation.status === 'invalid'
+              ? 'Receipt already validated as invalid'
+              : undefined,
         };
       }
 
@@ -143,7 +146,10 @@ export class IAPValidationService {
         return {
           success: existingValidation.status === 'valid',
           transactionId: existingValidation.transaction_id,
-          error: existingValidation.status === 'invalid' ? 'Purchase already validated as invalid' : undefined,
+          error:
+            existingValidation.status === 'invalid'
+              ? 'Purchase already validated as invalid'
+              : undefined,
         };
       }
 
@@ -207,7 +213,7 @@ export class IAPValidationService {
     while (attempt < config.maxRetries) {
       try {
         const result = await this.callAppleVerifyAPI(receiptData, isProduction);
-        
+
         // Handle sandbox/production mismatch
         if (result.status === 21007 && isProduction) {
           logger.debug('🧪 Receipt from sandbox, retrying with sandbox URL');
@@ -265,7 +271,7 @@ export class IAPValidationService {
     while (attempt < config.maxRetries) {
       try {
         const result = await this.callGooglePlayAPI(productId, purchaseToken);
-        
+
         if (result.success) {
           return result;
         }
@@ -279,7 +285,7 @@ export class IAPValidationService {
         lastError = result.error;
       } catch (error: any) {
         lastError = error;
-        
+
         // Check if it's a rate limit error (429) - longer backoff
         const isRateLimit = (error as AxiosError)?.response?.status === 429;
         if (isRateLimit) {
@@ -314,10 +320,7 @@ export class IAPValidationService {
   /**
    * Call Apple's verifyReceipt API
    */
-  private async callAppleVerifyAPI(
-    receiptData: string,
-    isProduction: boolean
-  ): Promise<any> {
+  private async callAppleVerifyAPI(receiptData: string, isProduction: boolean): Promise<any> {
     const url = isProduction
       ? 'https://buy.itunes.apple.com/verifyReceipt'
       : 'https://sandbox.itunes.apple.com/verifyReceipt';
@@ -434,7 +437,11 @@ export class IAPValidationService {
     const headerBase64 = Buffer.from(JSON.stringify(jwtHeader)).toString('base64url');
     const payloadBase64 = Buffer.from(JSON.stringify(jwtPayload)).toString('base64url');
     const signatureInput = `${headerBase64}.${payloadBase64}`;
-    const signature = crypto.sign('RSA-SHA256', Buffer.from(signatureInput), serviceAccount.private_key);
+    const signature = crypto.sign(
+      'RSA-SHA256',
+      Buffer.from(signatureInput),
+      serviceAccount.private_key
+    );
     const signatureBase64 = signature.toString('base64url');
     const jwt = `${headerBase64}.${payloadBase64}.${signatureBase64}`;
 
@@ -543,4 +550,3 @@ export class IAPValidationService {
 
 // Export singleton instance
 export const iapValidationService = new IAPValidationService();
-

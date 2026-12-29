@@ -1,12 +1,9 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Ingredient } from "../types/ingredientReview";
-import {
-  getEmojiForIngredient,
-  getMockIngredients,
-  getFallbackIngredients,
-  getSimulatedIngredients} from "../data/ingredientReviewData";
+import { getEmojiForIngredient, getMockIngredients, getFallbackIngredients, getSimulatedIngredients } from "../data/ingredientReviewData";
 import { cookCamApi } from "../services/cookCamApi";
 import logger from "../utils/logger";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
 
 export interface UseIngredientAnalysisReturn {
   ingredients: Ingredient[];

@@ -55,15 +55,13 @@ class GamificationService {
         .eq('id', userId);
 
       // Record XP transaction
-      await this.supabase
-        .from('user_xp_transactions')
-        .insert({
-          user_id: userId,
-          xp_amount: xpAmount,
-          source,
-          metadata,
-          created_at: new Date().toISOString(),
-        });
+      await this.supabase.from('user_xp_transactions').insert({
+        user_id: userId,
+        xp_amount: xpAmount,
+        source,
+        metadata,
+        created_at: new Date().toISOString(),
+      });
 
       // Handle level up
       let levelUpRewards = null;
@@ -92,7 +90,7 @@ class GamificationService {
     // Formula: level = floor(sqrt(totalXP / 50)) + 1
     const level = Math.floor(Math.sqrt(totalXP / 50)) + 1;
     const previousLevel = Math.floor(Math.sqrt((totalXP - 1) / 50)) + 1;
-    
+
     return {
       newLevel: Math.max(1, level),
       leveledUp: level > previousLevel,
@@ -134,14 +132,12 @@ class GamificationService {
       }
 
       // Unlock badge
-      await this.supabase
-        .from('user_badges')
-        .insert({
-          user_id: userId,
-          badge_id: badgeId,
-          unlocked_at: new Date().toISOString(),
-          metadata,
-        });
+      await this.supabase.from('user_badges').insert({
+        user_id: userId,
+        badge_id: badgeId,
+        unlocked_at: new Date().toISOString(),
+        metadata,
+      });
 
       // Award XP if badge has XP reward
       if (badge.xp_reward > 0) {
@@ -175,7 +171,7 @@ class GamificationService {
         .select('badge_id')
         .eq('user_id', userId);
 
-      const unlockedBadgeIds = userBadges?.map(b => b.badge_id) || [];
+      const unlockedBadgeIds = userBadges?.map((b) => b.badge_id) || [];
 
       // Get user activities for badge checking
       const { data: activities } = await this.supabase
@@ -260,9 +256,7 @@ class GamificationService {
       }
 
       // Update streak
-      await this.supabase
-        .from('user_streaks')
-        .upsert(newStreak);
+      await this.supabase.from('user_streaks').upsert(newStreak);
 
       // Check for streak badges
       await this.checkStreakBadgeEligibility(userId, newStreak.current_streak);
@@ -277,7 +271,10 @@ class GamificationService {
   }
 
   // Leaderboard System
-  async getLeaderboard(timeframe: 'daily' | 'weekly' | 'monthly' | 'all_time' = 'all_time', limit = 50) {
+  async getLeaderboard(
+    timeframe: 'daily' | 'weekly' | 'monthly' | 'all_time' = 'all_time',
+    limit = 50
+  ) {
     try {
       let query = this.supabase
         .from('users')
@@ -295,10 +292,11 @@ class GamificationService {
       const { data: leaderboard } = await query;
 
       // Add rank to each user
-      const rankedLeaderboard = leaderboard?.map((user, index) => ({
-        ...user,
-        rank: index + 1,
-      })) || [];
+      const rankedLeaderboard =
+        leaderboard?.map((user, index) => ({
+          ...user,
+          rank: index + 1,
+        })) || [];
 
       return {
         success: true,
@@ -313,7 +311,10 @@ class GamificationService {
     }
   }
 
-  async getUserRank(userId: string, timeframe: 'daily' | 'weekly' | 'monthly' | 'all_time' = 'all_time') {
+  async getUserRank(
+    userId: string,
+    timeframe: 'daily' | 'weekly' | 'monthly' | 'all_time' = 'all_time'
+  ) {
     try {
       // Get user's current XP
       const { data: user } = await this.supabase
@@ -362,15 +363,18 @@ class GamificationService {
         .select('achievement_id, unlocked_at, progress')
         .eq('user_id', userId);
 
-      const unlockedIds = userAchievements?.map(ua => ua.achievement_id) || [];
+      const unlockedIds = userAchievements?.map((ua) => ua.achievement_id) || [];
 
       // Combine data
-      const achievements = allAchievements?.map(achievement => ({
-        ...achievement,
-        unlocked: unlockedIds.includes(achievement.id),
-        unlockedAt: userAchievements?.find(ua => ua.achievement_id === achievement.id)?.unlocked_at,
-        progress: userAchievements?.find(ua => ua.achievement_id === achievement.id)?.progress || 0,
-      })) || [];
+      const achievements =
+        allAchievements?.map((achievement) => ({
+          ...achievement,
+          unlocked: unlockedIds.includes(achievement.id),
+          unlockedAt: userAchievements?.find((ua) => ua.achievement_id === achievement.id)
+            ?.unlocked_at,
+          progress:
+            userAchievements?.find((ua) => ua.achievement_id === achievement.id)?.progress || 0,
+        })) || [];
 
       return {
         success: true,
@@ -404,51 +408,51 @@ class GamificationService {
 
   private async checkFirstRecipeBadge(activities: any[], unlockedBadgeIds: string[]) {
     if (unlockedBadgeIds.includes('first_recipe')) return [];
-    
-    const hasRecipe = activities?.some(a => a.activity_type === 'recipe_created');
+
+    const hasRecipe = activities?.some((a) => a.activity_type === 'recipe_created');
     return hasRecipe ? [{ id: 'first_recipe', name: 'First Recipe' }] : [];
   }
 
   private async checkStreakBadges(userStats: any, unlockedBadgeIds: string[]) {
     const badges = [];
     const streakMilestones = [3, 7, 14, 30, 100];
-    
+
     for (const milestone of streakMilestones) {
       const badgeId = `streak_${milestone}`;
       if (!unlockedBadgeIds.includes(badgeId) && userStats.current_streak >= milestone) {
         badges.push({ id: badgeId, name: `${milestone} Day Streak` });
       }
     }
-    
+
     return badges;
   }
 
   private async checkLevelBadges(userStats: any, unlockedBadgeIds: string[]) {
     const badges = [];
     const levelMilestones = [5, 10, 25, 50, 100];
-    
+
     for (const milestone of levelMilestones) {
       const badgeId = `level_${milestone}`;
       if (!unlockedBadgeIds.includes(badgeId) && userStats.level >= milestone) {
         badges.push({ id: badgeId, name: `Level ${milestone}` });
       }
     }
-    
+
     return badges;
   }
 
   private async checkRecipeCountBadges(activities: any[], unlockedBadgeIds: string[]) {
-    const recipeCount = activities?.filter(a => a.activity_type === 'recipe_created').length || 0;
+    const recipeCount = activities?.filter((a) => a.activity_type === 'recipe_created').length || 0;
     const badges = [];
     const countMilestones = [10, 50, 100, 500];
-    
+
     for (const milestone of countMilestones) {
       const badgeId = `recipes_${milestone}`;
       if (!unlockedBadgeIds.includes(badgeId) && recipeCount >= milestone) {
         badges.push({ id: badgeId, name: `${milestone} Recipes Created` });
       }
     }
-    
+
     return badges;
   }
 
@@ -459,7 +463,7 @@ class GamificationService {
 
   private async checkStreakBadgeEligibility(userId: string, currentStreak: number) {
     const streakMilestones = [3, 7, 14, 30, 100];
-    
+
     for (const milestone of streakMilestones) {
       if (currentStreak === milestone) {
         await this.unlockBadge(userId, `streak_${milestone}`);
@@ -500,9 +504,13 @@ describe('Gamification System - Production Ready', () => {
 
   describe('XP Management', () => {
     it('should add XP and update user level', async () => {
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { total_xp: 100, level: 2, xp_to_next_level: 150 },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { total_xp: 100, level: 2, xp_to_next_level: 150 },
+        });
 
       mockSupabase.from().update().eq.mockResolvedValue({ data: {}, error: null });
       mockSupabase.from().insert.mockResolvedValue({ data: {}, error: null });
@@ -521,9 +529,13 @@ describe('Gamification System - Production Ready', () => {
 
     it('should handle level up correctly', async () => {
       // User at 240 XP (level 2), adding 60 XP should level up to 3
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { total_xp: 240, level: 2, xp_to_next_level: 10 },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { total_xp: 240, level: 2, xp_to_next_level: 10 },
+        });
 
       mockSupabase.from().update().eq.mockResolvedValue({ data: {}, error: null });
       mockSupabase.from().insert.mockResolvedValue({ data: {}, error: null });
@@ -555,9 +567,13 @@ describe('Gamification System - Production Ready', () => {
     });
 
     it('should record XP transaction', async () => {
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { total_xp: 100, level: 2, xp_to_next_level: 150 },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { total_xp: 100, level: 2, xp_to_next_level: 150 },
+        });
 
       mockSupabase.from().update().eq.mockResolvedValue({ data: {}, error: null });
       mockSupabase.from().insert.mockResolvedValue({ data: {}, error: null });
@@ -578,7 +594,7 @@ describe('Gamification System - Production Ready', () => {
   describe('Level Calculation', () => {
     it('should calculate levels correctly', async () => {
       const service = new GamificationService();
-      
+
       // Test various XP amounts
       expect((await service.calculateLevel(0)).newLevel).toBe(1);
       expect((await service.calculateLevel(50)).newLevel).toBe(2);
@@ -588,14 +604,14 @@ describe('Gamification System - Production Ready', () => {
 
     it('should detect level ups', async () => {
       const service = new GamificationService();
-      
+
       const result = await service.calculateLevel(250); // Should be level 3
       expect(result.newLevel).toBe(4); // sqrt(250/50) + 1 = 3.23... → 4
     });
 
     it('should calculate XP to next level', async () => {
       const service = new GamificationService();
-      
+
       const xpToNext = await service.calculateXPToNextLevel(2, 100);
       expect(xpToNext).toBeGreaterThan(0);
     });
@@ -607,13 +623,17 @@ describe('Gamification System - Production Ready', () => {
         data: null, // Badge not yet unlocked
       });
 
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: {
-          id: 'first_recipe',
-          name: 'First Recipe',
-          xp_reward: 50,
-        },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: {
+            id: 'first_recipe',
+            name: 'First Recipe',
+            xp_reward: 50,
+          },
+        });
 
       mockSupabase.from().insert.mockResolvedValue({ data: {}, error: null });
 
@@ -625,9 +645,14 @@ describe('Gamification System - Production Ready', () => {
     });
 
     it('should prevent duplicate badge unlocks', async () => {
-      mockSupabase.from().select().eq().eq().single.mockResolvedValue({
-        data: { id: 'existing-badge' }, // Badge already unlocked
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .eq()
+        .single.mockResolvedValue({
+          data: { id: 'existing-badge' }, // Badge already unlocked
+        });
 
       const result = await service.unlockBadge(mockUsers.free.id, 'first_recipe');
 
@@ -668,14 +693,18 @@ describe('Gamification System - Production Ready', () => {
 
     it('should continue existing streak', async () => {
       const yesterday = new Date(Date.now() - 86400000).toDateString();
-      
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: {
-          current_streak: 5,
-          longest_streak: 10,
-          last_activity_date: yesterday,
-        },
-      });
+
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: {
+            current_streak: 5,
+            longest_streak: 10,
+            last_activity_date: yesterday,
+          },
+        });
 
       mockSupabase.from().upsert.mockResolvedValue({ data: {}, error: null });
 
@@ -687,14 +716,18 @@ describe('Gamification System - Production Ready', () => {
 
     it('should reset broken streak', async () => {
       const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toDateString();
-      
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: {
-          current_streak: 15,
-          longest_streak: 20,
-          last_activity_date: twoDaysAgo,
-        },
-      });
+
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: {
+            current_streak: 15,
+            longest_streak: 20,
+            last_activity_date: twoDaysAgo,
+          },
+        });
 
       mockSupabase.from().upsert.mockResolvedValue({ data: {}, error: null });
 
@@ -707,14 +740,18 @@ describe('Gamification System - Production Ready', () => {
 
     it('should not update streak twice in same day', async () => {
       const today = new Date().toDateString();
-      
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: {
-          current_streak: 7,
-          longest_streak: 15,
-          last_activity_date: today,
-        },
-      });
+
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: {
+            current_streak: 7,
+            longest_streak: 15,
+            last_activity_date: today,
+          },
+        });
 
       const result = await service.updateStreak(mockUsers.free.id);
 
@@ -745,13 +782,20 @@ describe('Gamification System - Production Ready', () => {
     });
 
     it('should get user rank', async () => {
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { total_xp: 2500 },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { total_xp: 2500 },
+        });
 
-      mockSupabase.from().select().gte.mockResolvedValue({
-        data: [{ id: 'user1' }, { id: 'user2' }], // 2 users with higher XP
-      });
+      mockSupabase
+        .from()
+        .select()
+        .gte.mockResolvedValue({
+          data: [{ id: 'user1' }, { id: 'user2' }], // 2 users with higher XP
+        });
 
       const result = await service.getUserRank(mockUsers.free.id);
 
@@ -793,20 +837,24 @@ describe('Gamification System - Production Ready', () => {
 
   describe('Badge Eligibility', () => {
     it('should check badge eligibility correctly', async () => {
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { ...mockUsers.free, level: 10, current_streak: 7 },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { ...mockUsers.free, level: 10, current_streak: 7 },
+        });
 
       mockSupabase.from().select().eq.mockResolvedValue({
         data: [], // No badges unlocked yet
       });
 
-      mockSupabase.from().select().eq.mockResolvedValue({
-        data: [
-          { activity_type: 'recipe_created' },
-          { activity_type: 'recipe_completed' },
-        ],
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq.mockResolvedValue({
+          data: [{ activity_type: 'recipe_created' }, { activity_type: 'recipe_completed' }],
+        });
 
       const result = await service.checkBadgeEligibility(mockUsers.free.id);
 
@@ -817,9 +865,11 @@ describe('Gamification System - Production Ready', () => {
 
   describe('Error Handling', () => {
     it('should handle database connection failures', async () => {
-      mockSupabase.from().select().eq().single.mockRejectedValue(
-        new Error('Database connection failed')
-      );
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockRejectedValue(new Error('Database connection failed'));
 
       const result = await service.addXP(mockUsers.free.id, 50, 'test');
 
@@ -828,22 +878,26 @@ describe('Gamification System - Production Ready', () => {
     });
 
     it('should handle concurrent XP additions', async () => {
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { total_xp: 100, level: 2, xp_to_next_level: 150 },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { total_xp: 100, level: 2, xp_to_next_level: 150 },
+        });
 
       mockSupabase.from().update().eq.mockResolvedValue({ data: {}, error: null });
       mockSupabase.from().insert.mockResolvedValue({ data: {}, error: null });
 
       // Simulate concurrent XP additions
-      const promises = Array(3).fill(null).map(() =>
-        service.addXP(mockUsers.free.id, 25, 'concurrent_test')
-      );
+      const promises = Array(3)
+        .fill(null)
+        .map(() => service.addXP(mockUsers.free.id, 25, 'concurrent_test'));
 
       const results = await Promise.all(promises);
 
-      expect(results.every(r => r.success)).toBe(true);
-      expect(results.every(r => r.data?.xpAdded === 25)).toBe(true);
+      expect(results.every((r) => r.success)).toBe(true);
+      expect(results.every((r) => r.data?.xpAdded === 25)).toBe(true);
     });
   });
 });

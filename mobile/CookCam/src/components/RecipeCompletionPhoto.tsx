@@ -1,28 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Alert,
-  TextInput,
-  ActivityIndicator,
-  Modal,
-  Dimensions,
-  Share,
-  Linking} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Alert, TextInput, ActivityIndicator, Modal, Dimensions, Share, Linking } from "react-native";
 import OptimizedImage from "./OptimizedImage";
-import {
-  Camera as CameraIcon,
-  X,
-  Star,
-  Instagram,
-  MessageCircle,
-  Trophy} from "lucide-react-native";
+import { Camera as CameraIcon, X, Star, Instagram, MessageCircle, Trophy } from "lucide-react-native";
 import { CameraView, Camera } from "expo-camera";
 
 import * as Haptics from "expo-haptics";
 import logger from "../utils/logger";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
 
 interface RecipeCompletionPhotoProps {
   recipeId: string;
@@ -784,7 +768,7 @@ export const RecipeClaimButton: React.FC<{
   recipeId: string;
   recipeName: string;
   onRecipeClaimed?: () => void;
-}> = ({ _recipeId, recipeName, onRecipeClaimed }) => {
+}> = ({ recipeId: _recipeId, recipeName, onRecipeClaimed }) => {
   const { addXP } = useGamification();
   const [isClaiming, setIsClaiming] = useState(false);
 

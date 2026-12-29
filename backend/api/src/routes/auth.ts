@@ -402,17 +402,19 @@ router.put('/profile', authenticateUser, async (req: Request, res: Response) => 
     if (avatar_url !== undefined) {
       updateData.avatar_url = avatar_url;
     }
-    if (is_creator !== undefined) {
-      updateData.is_creator = is_creator;
+    // Creator status and tier are granted by dedicated creator flows, not profile edits.
+    if (is_creator !== undefined || creator_tier !== undefined) {
+      logger.warn('Ignored client-supplied creator fields on profile update', {
+        userId,
+        attemptedCreator: is_creator,
+        attemptedTier: creator_tier,
+      });
     }
     if (creator_bio !== undefined) {
       updateData.creator_bio = creator_bio;
     }
     if (creator_specialty !== undefined) {
       updateData.creator_specialty = creator_specialty;
-    }
-    if (creator_tier !== undefined) {
-      updateData.creator_tier = creator_tier;
     }
     if (onboarding_completed !== undefined) {
       updateData.onboarding_completed = onboarding_completed;
@@ -512,8 +514,7 @@ router.delete('/account', authenticateUser, async (req: Request, res: Response) 
       // Delete user data in proper order (respecting foreign keys)
 
       // 1. Delete scan history and related data
-      await userClient.from('scan_results').delete().eq('user_id', userId);
-      await userClient.from('scan_ingredients').delete().eq('user_id', userId);
+      await userClient.from('ingredient_scans').delete().eq('user_id', userId);
 
       // 2. Delete recipe data
       await userClient.from('recipe_ratings').delete().eq('user_id', userId);

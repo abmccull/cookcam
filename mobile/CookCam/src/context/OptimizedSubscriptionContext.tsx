@@ -4,19 +4,9 @@
  */
 
 import React, { ReactNode } from "react";
-import {
-  SubscriptionStateProvider,
-  useSubscriptionState,
-} from "./SubscriptionState";
-import {
-  FeatureAccessProvider,
-  useFeatureAccess,
-  useFeatureGate,
-} from "./FeatureAccessContext";
-import {
-  SubscriptionActionsProvider,
-  useSubscriptionActions,
-} from "./SubscriptionActions";
+import { SubscriptionStateProvider, useSubscriptionState } from "./SubscriptionState";
+import { FeatureAccessProvider, useFeatureAccess, useFeatureGate } from "./FeatureAccessContext";
+import { SubscriptionActionsProvider, useSubscriptionActions } from "./SubscriptionActions";
 
 // Combined provider that wraps all subscription-related contexts
 export function OptimizedSubscriptionProvider({

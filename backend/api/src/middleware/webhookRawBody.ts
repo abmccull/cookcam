@@ -4,18 +4,18 @@ import { logger } from '../utils/logger';
 /**
  * Middleware to preserve raw body for webhook signature verification
  * Stripe and other payment providers need the raw body to verify signatures
- * 
+ *
  * IMPORTANT: This must be applied BEFORE express.json() middleware
  */
 export function webhookRawBodyMiddleware(req: Request, res: Response, next: NextFunction): void {
   if (req.originalUrl.includes('/webhook')) {
     let data = '';
-    
+
     req.setEncoding('utf8');
     req.on('data', (chunk) => {
       data += chunk;
     });
-    
+
     req.on('end', () => {
       (req as any).rawBody = data;
       next();
@@ -38,4 +38,3 @@ export const rawBodyMiddleware = (req: Request, res: Response, next: NextFunctio
     next();
   }
 };
-

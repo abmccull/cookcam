@@ -1,32 +1,34 @@
 // Mock OpenAI service for testing
 export const mockOpenAIResponse = {
-  choices: [{
-    message: {
-      content: JSON.stringify({
-        title: 'Test Recipe',
-        cuisine: 'American',
-        servings: 2,
-        totalTimeMinutes: 30,
-        difficulty: 'easy',
-        caloriesPerServing: 400,
-        macros: {
-          protein_g: 30,
-          carbs_g: 40,
-          fat_g: 10
-        },
-        ingredients: [
-          { item: 'chicken', quantity: '2 pieces', fromPantry: false },
-          { item: 'rice', quantity: '1 cup', fromPantry: true }
-        ],
-        steps: [
-          { order: 1, instruction: 'Cook rice' },
-          { order: 2, instruction: 'Cook chicken' },
-          { order: 3, instruction: 'Serve together' }
-        ],
-        socialCaption: 'Delicious meal!'
-      })
-    }
-  }]
+  choices: [
+    {
+      message: {
+        content: JSON.stringify({
+          title: 'Test Recipe',
+          cuisine: 'American',
+          servings: 2,
+          totalTimeMinutes: 30,
+          difficulty: 'easy',
+          caloriesPerServing: 400,
+          macros: {
+            protein_g: 30,
+            carbs_g: 40,
+            fat_g: 10,
+          },
+          ingredients: [
+            { item: 'chicken', quantity: '2 pieces', fromPantry: false },
+            { item: 'rice', quantity: '1 cup', fromPantry: true },
+          ],
+          steps: [
+            { order: 1, instruction: 'Cook rice' },
+            { order: 2, instruction: 'Cook chicken' },
+            { order: 3, instruction: 'Serve together' },
+          ],
+          socialCaption: 'Delicious meal!',
+        }),
+      },
+    },
+  ],
 };
 
 let openaiClient: any = null;
@@ -39,9 +41,9 @@ export function getOpenAIClient() {
     openaiClient = {
       chat: {
         completions: {
-          create: jest.fn().mockResolvedValue(mockOpenAIResponse)
-        }
-      }
+          create: jest.fn().mockResolvedValue(mockOpenAIResponse),
+        },
+      },
     };
   }
   return openaiClient;
@@ -100,14 +102,16 @@ export async function generateFullRecipe(
   }
 
   const client = getOpenAIClient();
-  
+
   try {
     const response = await client.chat.completions.create({
       model: 'gpt-4',
-      messages: [{
-        role: 'user',
-        content: `Generate recipe for ${selectedTitle}`
-      }]
+      messages: [
+        {
+          role: 'user',
+          content: `Generate recipe for ${selectedTitle}`,
+        },
+      ],
     });
 
     const content = response.choices[0].message.content;

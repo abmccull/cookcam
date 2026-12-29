@@ -1,13 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Modal,
-  Animated,
-  Dimensions,
-  ActivityIndicator} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Animated, Dimensions, ActivityIndicator } from "react-native";
 import { Fingerprint, Scan, Shield, CheckCircle, X } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import BiometricAuthService from "../services/biometricAuth";

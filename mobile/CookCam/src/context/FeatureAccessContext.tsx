@@ -119,7 +119,9 @@ export function FeatureAccessProvider({ children }: { children: ReactNode }) {
             type: "SET_FEATURE_ACCESS",
             feature,
             hasAccess: response.data.hasAccess,
-            usage: response.data.usage});
+            usage: response.data.usage
+              ? { used: response.data.usage.count, limit: response.data.usage.limit }
+              : undefined});
           return response.data.hasAccess;
         }
         return false;

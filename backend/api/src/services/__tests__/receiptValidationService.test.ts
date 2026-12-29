@@ -114,11 +114,13 @@ describe('ReceiptValidationService', () => {
         .mockResolvedValueOnce({
           data: {
             status: 0,
-            latest_receipt_info: [{
-              transaction_id: 'sandbox_txn',
-              product_id: 'premium_monthly',
-              expires_date_ms: Date.now() + 86400000,
-            }],
+            latest_receipt_info: [
+              {
+                transaction_id: 'sandbox_txn',
+                product_id: 'premium_monthly',
+                expires_date_ms: Date.now() + 86400000,
+              },
+            ],
           },
         });
 
@@ -241,15 +243,22 @@ describe('ReceiptValidationService', () => {
         error: null,
       });
 
-      mockSupabaseClient.from().upsert().mockResolvedValue({
-        data: { id: 'subscription_id' },
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .upsert()
+        .mockResolvedValue({
+          data: { id: 'subscription_id' },
+          error: null,
+        });
 
-      mockSupabaseClient.from().update().eq().mockResolvedValue({
-        data: { subscription_tier: 'premium' },
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .update()
+        .eq()
+        .mockResolvedValue({
+          data: { subscription_tier: 'premium' },
+          error: null,
+        });
 
       const result = await service.updateSubscriptionFromReceipt(
         mockUsers.premium.id,
@@ -284,15 +293,22 @@ describe('ReceiptValidationService', () => {
         error: null,
       });
 
-      mockSupabaseClient.from().upsert().mockResolvedValue({
-        data: { id: 'subscription_id' },
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .upsert()
+        .mockResolvedValue({
+          data: { id: 'subscription_id' },
+          error: null,
+        });
 
-      mockSupabaseClient.from().update().eq().mockResolvedValue({
-        data: { subscription_tier: 'free' },
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .update()
+        .eq()
+        .mockResolvedValue({
+          data: { subscription_tier: 'free' },
+          error: null,
+        });
 
       const result = await service.updateSubscriptionFromReceipt(
         mockUsers.premium.id,
@@ -318,10 +334,15 @@ describe('ReceiptValidationService', () => {
         transactionId: 'txn_123',
       };
 
-      mockSupabaseClient.from().select().eq().single().mockResolvedValue({
-        data: null,
-        error: { message: 'User not found' },
-      });
+      mockSupabaseClient
+        .from()
+        .select()
+        .eq()
+        .single()
+        .mockResolvedValue({
+          data: null,
+          error: { message: 'User not found' },
+        });
 
       const result = await service.updateSubscriptionFromReceipt(
         'invalid_user_id',
@@ -338,11 +359,13 @@ describe('ReceiptValidationService', () => {
     it('should validate Apple receipt and update subscription', async () => {
       const mockAppleResponse = {
         status: 0,
-        latest_receipt_info: [{
-          transaction_id: 'txn_123',
-          product_id: 'premium_monthly',
-          expires_date_ms: Date.now() + 86400000,
-        }],
+        latest_receipt_info: [
+          {
+            transaction_id: 'txn_123',
+            product_id: 'premium_monthly',
+            expires_date_ms: Date.now() + 86400000,
+          },
+        ],
         pending_renewal_info: [{ auto_renew_status: '1' }],
       };
 
@@ -411,9 +434,11 @@ describe('ReceiptValidationService', () => {
       mockedAxios.post.mockResolvedValue({
         data: {
           status: 0,
-          latest_receipt_info: [{
-            expires_date_ms: Date.now() + 86400000,
-          }],
+          latest_receipt_info: [
+            {
+              expires_date_ms: Date.now() + 86400000,
+            },
+          ],
         },
       });
 

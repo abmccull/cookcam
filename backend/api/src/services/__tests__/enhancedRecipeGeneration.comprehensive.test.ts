@@ -1,5 +1,9 @@
 import { EnhancedRecipeGenerationService } from '../enhancedRecipeGeneration';
-import { createMockSupabaseClient, createMockOpenAI, mockEnvVars } from '../../__tests__/utils/testHelpers';
+import {
+  createMockSupabaseClient,
+  createMockOpenAI,
+  mockEnvVars,
+} from '../../__tests__/utils/testHelpers';
 import { mockUsers, mockRecipes, mockIngredients } from '../../__tests__/utils/mockData';
 
 // Mock dependencies
@@ -58,17 +62,23 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
       };
 
       mockOpenAI.chat.completions.create.mockResolvedValue({
-        choices: [{
-          message: {
-            content: JSON.stringify(mockRecipeResponse),
+        choices: [
+          {
+            message: {
+              content: JSON.stringify(mockRecipeResponse),
+            },
           },
-        }],
+        ],
       });
 
-      mockSupabaseClient.from().insert().select().mockResolvedValue({
-        data: [{ ...mockRecipeResponse, id: 'recipe-123' }],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .select()
+        .mockResolvedValue({
+          data: [{ ...mockRecipeResponse, id: 'recipe-123' }],
+          error: null,
+        });
 
       const result = await service.generateRecipeFromIngredients(
         baseIngredients,
@@ -85,7 +95,7 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
       expect(result.data.title).toBe(mockRecipeResponse.title);
       expect(result.data.tags).toContain('gluten-free');
       expect(result.data.nutrition.protein).toBeGreaterThan(30);
-      
+
       expect(mockOpenAI.chat.completions.create).toHaveBeenCalledWith(
         expect.objectContaining({
           messages: expect.arrayContaining([
@@ -115,10 +125,14 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
         choices: [{ message: { content: JSON.stringify(mockVeganRecipe) } }],
       });
 
-      mockSupabaseClient.from().insert().select().mockResolvedValue({
-        data: [mockVeganRecipe],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .select()
+        .mockResolvedValue({
+          data: [mockVeganRecipe],
+          error: null,
+        });
 
       const result = await service.generateRecipeFromIngredients(
         veganIngredients,
@@ -156,10 +170,14 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
         choices: [{ message: { content: JSON.stringify(mockBeginnerRecipe) } }],
       });
 
-      mockSupabaseClient.from().insert().select().mockResolvedValue({
-        data: [mockBeginnerRecipe],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .select()
+        .mockResolvedValue({
+          data: [mockBeginnerRecipe],
+          error: null,
+        });
 
       const result = await service.generateRecipeFromIngredients(
         baseIngredients,
@@ -195,10 +213,14 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
         choices: [{ message: { content: JSON.stringify(mockQuickRecipe) } }],
       });
 
-      mockSupabaseClient.from().insert().select().mockResolvedValue({
-        data: [mockQuickRecipe],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .select()
+        .mockResolvedValue({
+          data: [mockQuickRecipe],
+          error: null,
+        });
 
       const result = await service.generateRecipeFromIngredients(
         baseIngredients,
@@ -209,9 +231,7 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
       expect(result.success).toBe(true);
       expect(result.data.total_time).toBeLessThanOrEqual(15);
       expect(result.data.instructions).toEqual(
-        expect.arrayContaining([
-          expect.stringContaining('pre-cooked rice'),
-        ])
+        expect.arrayContaining([expect.stringContaining('pre-cooked rice')])
       );
     });
 
@@ -231,11 +251,13 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
 
     it('should handle invalid JSON responses from OpenAI', async () => {
       mockOpenAI.chat.completions.create.mockResolvedValue({
-        choices: [{
-          message: {
-            content: 'Invalid JSON response from AI',
+        choices: [
+          {
+            message: {
+              content: 'Invalid JSON response from AI',
+            },
           },
-        }],
+        ],
       });
 
       const result = await service.generateRecipeFromIngredients(
@@ -258,10 +280,14 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
         choices: [{ message: { content: JSON.stringify(mockRecipe) } }],
       });
 
-      mockSupabaseClient.from().insert().select().mockResolvedValue({
-        data: [{ ...mockRecipe, id: 'recipe-456' }],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .select()
+        .mockResolvedValue({
+          data: [{ ...mockRecipe, id: 'recipe-456' }],
+          error: null,
+        });
 
       const result = await service.generateRecipeFromIngredients(
         baseIngredients,
@@ -290,19 +316,23 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
         ],
       };
 
-      mockSupabaseClient.from().select().in().mockResolvedValue({
-        data: [
-          {
-            fdc_id: '123456',
-            nutrients: { calories: 165, protein: 31, fat: 3.6, carbs: 0 },
-          },
-          {
-            fdc_id: '789012',
-            nutrients: { calories: 55, protein: 4, fat: 0.6, carbs: 11 },
-          },
-        ],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .select()
+        .in()
+        .mockResolvedValue({
+          data: [
+            {
+              fdc_id: '123456',
+              nutrients: { calories: 165, protein: 31, fat: 3.6, carbs: 0 },
+            },
+            {
+              fdc_id: '789012',
+              nutrients: { calories: 55, protein: 4, fat: 0.6, carbs: 11 },
+            },
+          ],
+          error: null,
+        });
 
       const result = await service.enhanceRecipeWithNutrition(recipe);
 
@@ -315,9 +345,7 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
     it('should handle missing ingredient nutrition data', async () => {
       const recipe = {
         ...mockRecipes.basic,
-        ingredients: [
-          { name: 'unknown ingredient', amount: '1 cup' },
-        ],
+        ingredients: [{ name: 'unknown ingredient', amount: '1 cup' }],
       };
 
       mockSupabaseClient.from().select().in().mockResolvedValue({
@@ -404,7 +432,7 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
   describe('generateRecipeVariations', () => {
     it('should create dietary variations', async () => {
       const baseRecipe = mockRecipes.basic;
-      
+
       const mockVariations = [
         {
           title: 'Vegan Simple Pasta',
@@ -412,7 +440,7 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
           dietary_tags: ['vegan', 'dairy-free'],
           ingredient_substitutions: {
             'parmesan cheese': 'nutritional yeast',
-            'butter': 'olive oil',
+            butter: 'olive oil',
           },
         },
         {
@@ -420,28 +448,31 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
           description: 'Made with rice pasta',
           dietary_tags: ['gluten-free'],
           ingredient_substitutions: {
-            'pasta': 'rice pasta',
+            pasta: 'rice pasta',
           },
         },
       ];
 
       mockOpenAI.chat.completions.create.mockResolvedValue({
-        choices: [{
-          message: {
-            content: JSON.stringify(mockVariations),
+        choices: [
+          {
+            message: {
+              content: JSON.stringify(mockVariations),
+            },
           },
-        }],
+        ],
       });
 
-      mockSupabaseClient.from().insert().select().mockResolvedValue({
-        data: mockVariations.map((v, i) => ({ ...v, id: `variation-${i}` })),
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .select()
+        .mockResolvedValue({
+          data: mockVariations.map((v, i) => ({ ...v, id: `variation-${i}` })),
+          error: null,
+        });
 
-      const result = await service.generateRecipeVariations(
-        baseRecipe,
-        ['vegan', 'gluten-free']
-      );
+      const result = await service.generateRecipeVariations(baseRecipe, ['vegan', 'gluten-free']);
 
       expect(result.success).toBe(true);
       expect(result.data.variations).toHaveLength(2);
@@ -462,15 +493,16 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
         choices: [{ message: { content: JSON.stringify(mockRecipes.basic) } }],
       });
 
-      mockSupabaseClient.from().insert().select().mockResolvedValue({
-        data: [mockRecipes.basic],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .select()
+        .mockResolvedValue({
+          data: [mockRecipes.basic],
+          error: null,
+        });
 
-      await service.generateRecipeFromIngredients(
-        commonIngredients,
-        mockUsers.free.id
-      );
+      await service.generateRecipeFromIngredients(commonIngredients, mockUsers.free.id);
 
       // Second generation with same ingredients - should use cache
       const result = await service.generateRecipeFromIngredients(
@@ -484,23 +516,27 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
 
     it('should handle concurrent generation requests', async () => {
       const ingredients = [{ name: 'test', amount: '1 cup' }];
-      
+
       mockOpenAI.chat.completions.create.mockResolvedValue({
         choices: [{ message: { content: JSON.stringify(mockRecipes.basic) } }],
       });
 
-      mockSupabaseClient.from().insert().select().mockResolvedValue({
-        data: [mockRecipes.basic],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .select()
+        .mockResolvedValue({
+          data: [mockRecipes.basic],
+          error: null,
+        });
 
-      const promises = Array(5).fill(null).map(() =>
-        service.generateRecipeFromIngredients(ingredients, mockUsers.free.id)
-      );
+      const promises = Array(5)
+        .fill(null)
+        .map(() => service.generateRecipeFromIngredients(ingredients, mockUsers.free.id));
 
       const results = await Promise.all(promises);
 
-      expect(results.every(r => r.success)).toBe(true);
+      expect(results.every((r) => r.success)).toBe(true);
       expect(mockOpenAI.chat.completions.create).toHaveBeenCalled();
     });
   });
@@ -514,10 +550,14 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
           choices: [{ message: { content: JSON.stringify(mockRecipes.basic) } }],
         });
 
-      mockSupabaseClient.from().insert().select().mockResolvedValue({
-        data: [mockRecipes.basic],
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .insert()
+        .select()
+        .mockResolvedValue({
+          data: [mockRecipes.basic],
+          error: null,
+        });
 
       const result = await service.generateRecipeFromIngredients(
         [{ name: 'test', amount: '1 cup' }],
@@ -529,9 +569,7 @@ describe('EnhancedRecipeGenerationService - Comprehensive', () => {
     });
 
     it('should provide fallback when AI completely fails', async () => {
-      mockOpenAI.chat.completions.create.mockRejectedValue(
-        new Error('Service unavailable')
-      );
+      mockOpenAI.chat.completions.create.mockRejectedValue(new Error('Service unavailable'));
 
       const result = await service.generateRecipeFromIngredients(
         [{ name: 'chicken', amount: '1 lb' }],

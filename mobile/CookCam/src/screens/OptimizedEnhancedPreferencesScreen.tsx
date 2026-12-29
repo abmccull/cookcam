@@ -8,23 +8,9 @@
  */
 
 import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Modal,
-  TextInput,
-  Animated,
-  StatusBar} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Modal, TextInput, Animated, StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  ChevronLeft,
-  ChevronRight,
-  SkipForward,
-  X,
-  Star,
-  Trophy} from "lucide-react-native";
+import { ChevronLeft, ChevronRight, SkipForward, X, Star, Trophy } from "lucide-react-native";
 import { usePreferencesQuiz } from "../hooks/usePreferencesQuiz";
 import { PreferencesScreenProps } from "../types/preferences";
 
@@ -34,6 +20,7 @@ import ServingStep from "../components/preferences/ServingStep";
 import AppliancesStep from "../components/preferences/AppliancesStep";
 import MultiChoiceStep from "../components/preferences/MultiChoiceStep";
 import SingleChoiceStep from "../components/preferences/SingleChoiceStep";
+import { XP_VALUES } from "../context/GamificationContext";
 
 const OptimizedEnhancedPreferencesScreen: React.FC<PreferencesScreenProps> = ({
   navigation,
@@ -83,7 +70,7 @@ const OptimizedEnhancedPreferencesScreen: React.FC<PreferencesScreenProps> = ({
   React.useEffect(() => {
     if (state.hasCompletedPreferences) {
       setTimeout(() => {
-        navigation.navigate("RecipeCards", {
+        navigation?.navigate("RecipeCards", {
           ingredients,
           imageUri,
           preferences: {
@@ -174,7 +161,7 @@ const OptimizedEnhancedPreferencesScreen: React.FC<PreferencesScreenProps> = ({
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
+          onPress={() => navigation?.goBack()}
           style={styles.backButton}
         >
           <ChevronLeft size={24} color="#2D1B69" />

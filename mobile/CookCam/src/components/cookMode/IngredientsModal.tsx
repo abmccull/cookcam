@@ -14,12 +14,14 @@ const IngredientsModal: React.FC<IngredientsModalProps> = React.memo(({
   ingredients = [],
   onClose,
 }) => {
-  const formatIngredient = (ingredient: unknown): string => {
+  const formatIngredient = (
+    ingredient: string | { amount?: string; unit?: string; name?: string },
+  ): string => {
     if (typeof ingredient === "string") {
       return ingredient;
     }
     return `${ingredient.amount || ""} ${ingredient.unit || ""} ${
-      ingredient.name || ingredient
+      ingredient.name || ""
     }`.trim();
   };
 

@@ -1,14 +1,5 @@
 import { Platform } from "react-native";
-import {
-  initConnection,
-  purchaseUpdatedListener,
-  purchaseErrorListener,
-  ProductPurchase,
-  SubscriptionPurchase,
-  getProducts,
-  requestPurchase,
-  finishTransaction,
-  flushFailedPurchasesCachedAsPendingAndroid} from "react-native-iap";
+import { initConnection, purchaseUpdatedListener, purchaseErrorListener, ProductPurchase, SubscriptionPurchase, getProducts, requestPurchase, finishTransaction, flushFailedPurchasesCachedAsPendingAndroid } from "react-native-iap";
 import logger from "../utils/logger";
 
 const itemSkus = Platform.select({
@@ -17,8 +8,8 @@ const itemSkus = Platform.select({
 
 class SubscriptionService {
   private static instance: SubscriptionService;
-  private purchaseUpdateSubscription: unknown = null;
-  private purchaseErrorSubscription: unknown = null;
+  private purchaseUpdateSubscription: { remove: () => void } | null = null;
+  private purchaseErrorSubscription: { remove: () => void } | null = null;
 
   private constructor() {
     this.initialize();

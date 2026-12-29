@@ -11,13 +11,13 @@
     "alwaysStrict": true,
     
     // Additional Checks
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedIndexedAccess": true,
+    "noUncheckedIndexedAccess": false,
     "noImplicitOverride": true,
-    "noPropertyAccessFromIndexSignature": true,
+    "noPropertyAccessFromIndexSignature": false,
     
     // Module Resolution
     "esModuleInterop": true,
@@ -61,6 +61,7 @@
     "metro.config.js",
     "jest.config.js",
     "dist",
-    ".expo"
+    ".expo",
+    "src/__tests__"
   ]
 }

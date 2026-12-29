@@ -12,7 +12,7 @@
     script.onload = function() {
         if (window.va) {
             window.va('pageview');
-            if (process.env.NODE_ENV === 'development') {
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
                 console.log('Vercel Analytics initialized');
             }
         }

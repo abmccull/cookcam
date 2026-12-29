@@ -10,7 +10,7 @@ const CreatorTierCard: React.FC<CreatorTierCardProps> = React.memo(({
   currentTier,
   nextTier,
   analytics,
-  _progressToNext,
+  progressToNext: _progressToNext,
   progressAnim,
   fadeAnim}) => {
   const subscriberCount = analytics?.referrals.active || 0;

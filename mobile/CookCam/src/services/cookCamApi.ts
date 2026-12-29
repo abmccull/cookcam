@@ -1,5 +1,7 @@
-import { apiService, ApiResponse } from "./apiService";
+import { apiService, ApiResponse, ApiPayload } from "./apiService";
 import { FeatureUsage } from "../types/api";
+import { API_ENDPOINTS } from "../config/api";
+import { getUnknownErrorMessage } from "../types/navigation";
 
 // Types for CookCam API responses
 export interface User {
@@ -68,6 +70,25 @@ export interface Recipe {
   image_url?: string;
   created_at: string;
   is_favorited?: boolean;
+}
+
+export interface RecipeGenerationPayload {
+  data?: RecipeGenerationPayload;
+  sessionId?: string;
+  previews?: Array<{
+    id?: string;
+    title?: string;
+    description?: string;
+    estimatedTime?: number;
+    difficulty?: string;
+    cuisineType?: string;
+  }>;
+  recipe?: {
+    ingredients?: string[];
+    instructions?: Array<string | { instruction?: string }>;
+    tips?: string[];
+  };
+  stored_recipe?: { id?: string };
 }
 
 export interface NutritionInfo {
@@ -295,7 +316,7 @@ class CookCamApi {
   }
 
   async logout(): Promise<ApiResponse> {
-    const response = await apiService.post(API_ENDPOINTS.auth.logout);
+    const response = await apiService.post<ApiPayload>(API_ENDPOINTS.auth.logout);
     await apiService.removeAuthToken(); // Clear local tokens regardless of response
     return response;
   }
@@ -375,16 +396,16 @@ class CookCamApi {
     detectedIngredients: string[];
     userPreferences: unknown;
     sessionId?: string;
-  }): Promise<ApiResponse<unknown>> {
-    return apiService.post<unknown>("/api/v1/recipes/generate-previews", data);
+  }): Promise<ApiResponse<RecipeGenerationPayload>> {
+    return apiService.post<RecipeGenerationPayload>("/api/v1/recipes/generate-previews", data);
   }
 
   // Generate detailed recipe (Stage 2)
   async generateDetailedRecipe(data: {
     selectedPreview: unknown;
     sessionId: string;
-  }): Promise<ApiResponse<unknown>> {
-    return apiService.post<unknown>("/api/v1/recipes/generate-detailed", data);
+  }): Promise<ApiResponse<RecipeGenerationPayload>> {
+    return apiService.post<RecipeGenerationPayload>("/api/v1/recipes/generate-detailed", data);
   }
 
   async saveRecipe(recipe: Partial<Recipe>): Promise<ApiResponse<Recipe>> {
@@ -403,8 +424,8 @@ class CookCamApi {
   async getSavedRecipes(
     limit: number = 20,
     offset: number = 0,
-  ): Promise<ApiResponse<unknown>> {
-    return apiService.get<unknown>(
+  ): Promise<ApiResponse> {
+    return apiService.get(
       `/api/v1/recipes/saved/my?limit=${limit}&offset=${offset}`,
     );
   }
@@ -550,8 +571,8 @@ class CookCamApi {
   async linkUserToReferral(
     userId: string,
     referralCode: string,
-  ): Promise<ApiResponse<unknown>> {
-    return apiService.post<unknown>("/api/v1/auth/link-referral", {
+  ): Promise<ApiResponse> {
+    return apiService.post("/api/v1/auth/link-referral", {
       referralCode: referralCode,
     });
   }
@@ -574,7 +595,7 @@ class CookCamApi {
 
   async getCreatorAnalytics(
     period: "week" | "month" | "year" = "month",
-  ): Promise<ApiResponse<unknown>> {
+  ): Promise<ApiResponse> {
     return apiService.get(
       `${API_ENDPOINTS.subscription.creator.analytics}?period=${period}`,
     );
@@ -709,7 +730,7 @@ class CookCamApi {
     } catch (error: unknown) {
       return {
         connected: false,
-        error: error.message || "Connection failed",
+        error: getUnknownErrorMessage(error) || "Connection failed",
       };
     }
   }

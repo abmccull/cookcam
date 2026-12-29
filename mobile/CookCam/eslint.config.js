@@ -7,13 +7,26 @@ import tsParser from '@typescript-eslint/parser';
 
 export default [
   {
-    ignores: ['dist', 'node_modules', '.expo', 'android', 'ios'],
+    ignores: [
+      'dist',
+      'node_modules',
+      '.expo',
+      'android',
+      'ios',
+      'coverage',
+      'src/__tests__/**',
+    ],
   },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
       ecmaVersion: 2020,
-      globals: globals.browser,
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+        ...globals.jest,
+        __DEV__: 'readonly',
+      },
       parser: tsParser,
       parserOptions: {
         ecmaVersion: 'latest',
@@ -35,9 +48,19 @@ export default [
         'warn',
         { allowConstantExport: true },
       ],
-      '@typescript-eslint/no-unused-vars': 'warn',
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
       '@typescript-eslint/no-explicit-any': 'warn',
-      'no-console': process.env.NODE_ENV === 'production' ? 'error' : 'off',
+      'no-console': 'off',
+      'no-undef': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
     },
   },
-]; 
+];

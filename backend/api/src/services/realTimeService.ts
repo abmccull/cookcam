@@ -586,7 +586,7 @@ export class RealTimeService {
   // Graceful shutdown method
   public shutdown(): void {
     logger.info('Shutting down WebSocket service...');
-    
+
     // Notify all connected clients
     this.io.emit('server_shutdown', {
       message: 'Server is shutting down for maintenance',

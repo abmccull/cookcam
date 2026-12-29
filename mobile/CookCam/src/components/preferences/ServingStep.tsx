@@ -9,6 +9,7 @@ import { Check } from 'lucide-react-native';
 import { ServingStepProps } from '../../types/preferences';
 import ServingSizeIcon from '../ServingSizeIcon';
 import { moderateScale, verticalScale } from '../../utils/responsive';
+import { MEAL_PREP_PORTIONS } from "../../data/preferencesData";
 
 const ServingStep: React.FC<ServingStepProps> = React.memo(({
   servingOptions,

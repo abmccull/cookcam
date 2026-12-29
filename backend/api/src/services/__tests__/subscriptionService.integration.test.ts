@@ -13,11 +13,11 @@ jest.mock('stripe', () => {
     },
     customers: {
       create: jest.fn(),
-      retrieve: jest.fn()
+      retrieve: jest.fn(),
     },
     webhooks: {
-      constructEvent: jest.fn()
-    }
+      constructEvent: jest.fn(),
+    },
   }));
 });
 
@@ -36,10 +36,7 @@ describe('SubscriptionService Integration Tests', () => {
   afterEach(async () => {
     // Clean up test data
     try {
-      await supabase
-        .from('user_subscriptions')
-        .delete()
-        .eq('user_id', testUserId);
+      await supabase.from('user_subscriptions').delete().eq('user_id', testUserId);
     } catch (error) {
       // Ignore cleanup errors
     }
@@ -61,7 +58,7 @@ describe('SubscriptionService Integration Tests', () => {
   describe('getUserTier', () => {
     it('should return free tier for user without subscription', async () => {
       const tier = await subscriptionService.getUserTier('non-existent-user');
-      
+
       expect(tier).toBeDefined();
       expect(tier.slug).toBe('free');
       expect(tier.price_monthly).toBe(0);
@@ -69,7 +66,7 @@ describe('SubscriptionService Integration Tests', () => {
 
     it('should handle errors and fallback to free tier', async () => {
       const tier = await subscriptionService.getUserTier('');
-      
+
       expect(tier).toBeDefined();
       expect(tier.slug).toBe('free');
     });
@@ -78,7 +75,7 @@ describe('SubscriptionService Integration Tests', () => {
   describe('getTierById', () => {
     it('should retrieve tier by ID', async () => {
       const tier = await subscriptionService.getTierById(SUBSCRIPTION_TIERS.FREE.id);
-      
+
       expect(tier).toBeDefined();
       expect(tier.id).toBe(SUBSCRIPTION_TIERS.FREE.id);
     });
@@ -98,7 +95,7 @@ describe('SubscriptionService Integration Tests', () => {
       // Test that feature constants are defined
       expect(FEATURES.UNLIMITED_RECIPES).toBeDefined();
       expect(FEATURES.NUTRITION_TRACKING).toBeDefined();
-      
+
       // Test that subscription tiers have expected structure
       expect(SUBSCRIPTION_TIERS.FREE.features).toBeDefined();
       expect(SUBSCRIPTION_TIERS.REGULAR.features).toBeDefined();
@@ -109,7 +106,7 @@ describe('SubscriptionService Integration Tests', () => {
     it('should provide subscription status information', async () => {
       // Test that basic subscription status can be determined
       const tier = await subscriptionService.getUserTier('non-existent-user');
-      
+
       expect(tier).toBeDefined();
       expect(tier.slug).toBe('free');
       expect(tier.price_monthly).toBe(0);
@@ -122,7 +119,7 @@ describe('SubscriptionService Integration Tests', () => {
         userId: testUserId,
         tierId: SUBSCRIPTION_TIERS.REGULAR.id,
         provider: 'stripe' as const,
-        providerSubscriptionId: 'sub_test_123'
+        providerSubscriptionId: 'sub_test_123',
       };
 
       // Test that subscription data structure is valid
@@ -157,14 +154,14 @@ describe('SubscriptionService Integration Tests', () => {
     it('should handle Supabase connection errors', async () => {
       // Test resilience when database is unavailable
       const originalFrom = supabase.from;
-      
+
       // Mock database error
       (supabase as any).from = jest.fn(() => ({
         select: jest.fn(() => ({
           eq: jest.fn(() => ({
-            single: jest.fn().mockRejectedValue(new Error('Database connection failed'))
-          }))
-        }))
+            single: jest.fn().mockRejectedValue(new Error('Database connection failed')),
+          })),
+        })),
       }));
 
       const tier = await subscriptionService.getUserTier(testUserId);
@@ -197,10 +194,10 @@ describe('SubscriptionService Integration Tests', () => {
     it('should handle subscription state transitions', async () => {
       // Test subscription creation -> activation -> cancellation flow
       const subscription = await subscriptionService.getUserSubscription(testUserId);
-      
+
       // Should be null for new test user
       expect(subscription).toBeNull();
-      
+
       // Test tier retrieval fallback
       const tier = await subscriptionService.getUserTier(testUserId);
       expect(tier.slug).toBe('free');
@@ -209,14 +206,12 @@ describe('SubscriptionService Integration Tests', () => {
 
   describe('Performance', () => {
     it('should handle concurrent subscription queries', async () => {
-      const promises = Array.from({ length: 5 }, () =>
-        subscriptionService.getUserTier(testUserId)
-      );
+      const promises = Array.from({ length: 5 }, () => subscriptionService.getUserTier(testUserId));
 
       const results = await Promise.all(promises);
-      
+
       expect(results).toHaveLength(5);
-      expect(results.every(tier => tier.slug === 'free')).toBe(true);
+      expect(results.every((tier) => tier.slug === 'free')).toBe(true);
     });
 
     it('should have reasonable response times', async () => {

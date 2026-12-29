@@ -1,8 +1,4 @@
-import {
-  Ingredient,
-  MysteryReward,
-  SmartIncrement,
-} from "../types/ingredientReview";
+import { Ingredient, MysteryReward, SmartIncrement } from "../types/ingredientReview";
 
 export const getEmojiForIngredient = (name: string): string => {
   const emojiMap: { [key: string]: string } = {

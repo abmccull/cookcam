@@ -1,33 +1,17 @@
 import React, { useRef, useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  SafeAreaView,
-  ActivityIndicator,
-  Animated,
-  Dimensions,
-  Platform,
-  Alert} from "react-native";
-import {
-  Image as ImageIcon,
-  X,
-  _Star,
-  ChefHat,
-  Zap,
-  _Flame,
-  Camera as CameraIcon,
-  PenTool} from "lucide-react-native";
-import { CameraView,useCameraPermissions } from "expo-camera";
+import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ActivityIndicator, Animated, Dimensions, Platform, Alert } from "react-native";
+import { X, ChefHat, Zap, Camera as CameraIcon, PenTool } from "lucide-react-native";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import { useAuth } from "../context/AuthContext";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import DailyCheckIn from "../components/DailyCheckIn";
 import logger from "../utils/logger";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
+import type { AppNavigation } from "../types/navigation";
 
 interface CameraScreenProps {
-  navigation: unknown;
+  navigation: AppNavigation;
 }
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
@@ -69,8 +53,8 @@ const CameraScreen: React.FC<CameraScreenProps> = ({ navigation }) => {
   const [_photoUri, setPhotoUri] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isCameraReady, setIsCameraReady] = useState(false);
-  const { addXP, _streak } = useGamification();
-  const { _user } = useAuth();
+  const { addXP } = useGamification();
+  const { user: _user } = useAuth();
   const [_hasCookedToday, _setHasCookedToday] = useState(false);
   const [showDailyCheckIn, setShowDailyCheckIn] = useState(false);
   const [currentTip, setCurrentTip] = useState(0);
@@ -184,6 +168,7 @@ const CameraScreen: React.FC<CameraScreenProps> = ({ navigation }) => {
         "✅ XP addition completed for ingredient scan (simulator mode)");
 
       navigation.navigate("IngredientReview", {
+        ingredients: [],
         imageUri: mockImageUri,
         isSimulator: false});
 
@@ -217,6 +202,7 @@ const CameraScreen: React.FC<CameraScreenProps> = ({ navigation }) => {
 
         // Navigate to ingredient review with actual image
         navigation.navigate("IngredientReview", {
+          ingredients: [],
           imageUri: photo.uri});
       } else {
         // Camera ref not available - show error
@@ -245,7 +231,8 @@ const CameraScreen: React.FC<CameraScreenProps> = ({ navigation }) => {
 
     // Navigate directly to ingredient review with empty ingredients
     navigation.navigate("IngredientReview", {
-      imageUri: null,
+      ingredients: [],
+      imageUri: undefined,
       isSimulator: false,
       isManualInput: true});
   };

@@ -38,7 +38,7 @@ export const useCreatorData = (isCreator: boolean): UseCreatorDataReturn => {
       ]);
 
       if (analyticsResponse.success && analyticsResponse.data) {
-        setAnalytics(analyticsResponse.data);
+        setAnalytics(analyticsResponse.data as CreatorAnalytics);
         logger.debug("✅ Creator analytics loaded", analyticsResponse.data);
       } else {
         logger.warn("⚠️ Failed to load analytics", analyticsResponse);

@@ -5,6 +5,7 @@ import { creatorService } from '../services/creatorService';
 import { stripeConnectService } from '../services/stripeConnectService';
 import { isCreator } from '../middleware/subscription';
 import { logger } from '../utils/logger';
+import { isAllowedCheckoutRedirect } from '../utils/redirectAllowlist';
 import Stripe from 'stripe';
 
 const router = Router();
@@ -76,6 +77,12 @@ router.post('/create-checkout', authenticateUser, async (req: Request, res: Resp
       return res.status(400).json({
         error: 'Missing required parameters',
         required: ['tierId', 'successUrl', 'cancelUrl'],
+      });
+    }
+
+    if (!isAllowedCheckoutRedirect(successUrl) || !isAllowedCheckoutRedirect(cancelUrl)) {
+      return res.status(400).json({
+        error: 'Checkout redirect URLs must use an allowed CookCam host or app scheme',
       });
     }
 
@@ -152,7 +159,7 @@ router.post('/cancel', authenticateUser, async (req: Request, res: Response) => 
 // Stripe webhook endpoint (updated to handle Connect events)
 router.post('/webhook/stripe', async (req: Request, res: Response) => {
   const startTime = Date.now();
-  
+
   try {
     if (!stripe) {
       logger.error('❌ Stripe not configured for webhooks');
@@ -176,7 +183,11 @@ router.post('/webhook/stripe', async (req: Request, res: Response) => {
 
     // Step 1: Verify webhook signature
     try {
-      event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
+      event = stripe.webhooks.constructEvent(
+        Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body)),
+        sig,
+        endpointSecret
+      );
       logger.debug('✅ Webhook signature verified', {
         eventId: event.id,
         type: event.type,
@@ -335,7 +346,11 @@ router.post('/webhook/stripe-connect', async (req: Request, res: Response) => {
     let event;
 
     try {
-      event = stripe.webhooks.constructEvent(req.body, sig, connectWebhookSecret);
+      event = stripe.webhooks.constructEvent(
+        Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body)),
+        sig,
+        connectWebhookSecret
+      );
     } catch (err: any) {
       logger.error('Stripe Connect webhook signature verification failed', { error: err.message });
       return res.status(400).send(`Connect Webhook Error: ${err.message}`);

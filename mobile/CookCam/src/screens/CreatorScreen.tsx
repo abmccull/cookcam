@@ -1,51 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
-  Animated,
-  Share,
-  Alert,
-  Clipboard,
-  Platform,
-  Linking,
-  ActivityIndicator,
-  RefreshControl} from "react-native";
-import {
-  Users,
-  DollarSign,
-  Copy,
-  Share2,
-  ChefHat,
-  Award,
-  Lock,
-  CheckCircle,
-  Info,
-  Star,
-  Play,
-  Target,
-  BookOpen,
-  Zap,
-  Clock,
-  ExternalLink,
-  RefreshCw,
-  Crown,
-  Sparkles,
-  TrendingUp} from "lucide-react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Animated, Share, Alert, Clipboard, Platform, Linking, ActivityIndicator, RefreshControl } from "react-native";
+import { Users, DollarSign, Copy, Share2, ChefHat, Award, Lock, CheckCircle, Info, Star, Play, Target, BookOpen, Zap, Clock, ExternalLink, RefreshCw, Crown, Sparkles, TrendingUp } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
 import { useSubscription } from "../context/SubscriptionContext";
-import {
-  scale,
-  verticalScale,
-  moderateScale,
-  responsive,
-  _isSmallScreen} from "../utils/responsive";
+import { scale, verticalScale, moderateScale, responsive } from "../utils/responsive";
 import * as Haptics from "expo-haptics";
 import ChefBadge from "../components/ChefBadge";
-import { useGamification} from "../context/GamificationContext";
+import { useGamification } from "../context/GamificationContext";
 import logger from "../utils/logger";
 import StripeConnectService from "../services/StripeConnectService";
 import { cookCamApi } from "../services/cookCamApi";
@@ -67,7 +28,7 @@ interface CreatorTip {
   id: string;
   title: string;
   description: string;
-  icon: unknown;
+  icon: React.ComponentType<{ size?: number; color?: string }>;
   category: "content" | "growth" | "monetization";
 }
 
@@ -107,7 +68,7 @@ interface CreatorScreenProps {
 
 const CreatorScreen = ({ navigation }: CreatorScreenProps) => {
   const { user } = useAuth();
-  const { _addXP } = useGamification();
+  const { addXP: _addXP } = useGamification();
   const { state: subscriptionState, isCreator } = useSubscription();
   const _scaleAnim = useRef(new Animated.Value(1)).current;
   const progressAnim = useRef(new Animated.Value(0)).current;
@@ -241,7 +202,7 @@ const CreatorScreen = ({ navigation }: CreatorScreenProps) => {
       try {
         const analyticsResponse = await cookCamApi.getCreatorAnalytics();
         if (analyticsResponse.success && analyticsResponse.data) {
-          setAnalytics(analyticsResponse.data);
+          setAnalytics(analyticsResponse.data as CreatorAnalytics);
           logger.debug("✅ Creator analytics loaded", analyticsResponse.data);
         } else {
           logger.warn("⚠️ Failed to load analytics", analyticsResponse);

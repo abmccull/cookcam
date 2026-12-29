@@ -12,18 +12,18 @@ describe('OpenAI Service Tests', () => {
         macros: { protein_g: 35, carbs_g: 45, fat_g: 8 },
         ingredients: [
           { item: 'chicken breast', quantity: '2 pieces', fromPantry: false },
-          { item: 'rice', quantity: '1 cup', fromPantry: true }
+          { item: 'rice', quantity: '1 cup', fromPantry: true },
         ],
         steps: [
           { order: 1, instruction: 'Cook the rice' },
           { order: 2, instruction: 'Cook the chicken' },
-          { order: 3, instruction: 'Serve together' }
+          { order: 3, instruction: 'Serve together' },
         ],
-        socialCaption: 'Delicious meal!'
+        socialCaption: 'Delicious meal!',
       });
 
       const result = await mockGenerateRecipe('Test Recipe', {
-        detectedIngredients: ['chicken', 'rice']
+        detectedIngredients: ['chicken', 'rice'],
       });
 
       expect(result).toBeDefined();
@@ -43,19 +43,19 @@ describe('OpenAI Service Tests', () => {
         macros: { protein_g: 15, carbs_g: 60, fat_g: 10 },
         ingredients: [
           { item: 'pasta', quantity: '200g', fromPantry: false },
-          { item: 'vegetables', quantity: '2 cups', fromPantry: false }
+          { item: 'vegetables', quantity: '2 cups', fromPantry: false },
         ],
         steps: [
           { order: 1, instruction: 'Cook pasta' },
           { order: 2, instruction: 'Sauté vegetables' },
-          { order: 3, instruction: 'Combine and serve' }
+          { order: 3, instruction: 'Combine and serve' },
         ],
-        socialCaption: 'Healthy vegetarian meal!'
+        socialCaption: 'Healthy vegetarian meal!',
       });
 
       const result = await mockGenerateRecipe('Vegetarian Pasta', {
         detectedIngredients: ['pasta', 'vegetables'],
-        dietaryTags: ['vegetarian']
+        dietaryTags: ['vegetarian'],
       });
 
       expect(result.title).toContain('Vegetarian');
@@ -73,19 +73,19 @@ describe('OpenAI Service Tests', () => {
         macros: { protein_g: 15, carbs_g: 2, fat_g: 14 },
         ingredients: [
           { item: 'eggs', quantity: '3', fromPantry: false },
-          { item: 'butter', quantity: '1 tbsp', fromPantry: true }
+          { item: 'butter', quantity: '1 tbsp', fromPantry: true },
         ],
         steps: [
           { order: 1, instruction: 'Heat butter' },
           { order: 2, instruction: 'Scramble eggs' },
-          { order: 3, instruction: 'Serve' }
+          { order: 3, instruction: 'Serve' },
         ],
-        socialCaption: 'Quick breakfast!'
+        socialCaption: 'Quick breakfast!',
       });
 
       const result = await mockGenerateRecipe('Quick Eggs', {
         detectedIngredients: ['eggs'],
-        timeAvailable: '10 minutes'
+        timeAvailable: '10 minutes',
       });
 
       expect(result.totalTimeMinutes).toBeLessThanOrEqual(10);
@@ -102,19 +102,18 @@ describe('OpenAI Service Tests', () => {
 
       // Test valid skill levels
       const validSkillLevels = ['beginner', 'intermediate', 'advanced'];
-      validSkillLevels.forEach(level => {
+      validSkillLevels.forEach((level) => {
         expect(() => {
-          mockGenerateRecipe('Recipe', { 
+          mockGenerateRecipe('Recipe', {
             detectedIngredients: ['chicken'],
-            skillLevel: level
+            skillLevel: level,
           });
         }).not.toThrow();
       });
     });
 
     it('should handle API errors gracefully', async () => {
-      const mockGenerateRecipe = jest.fn()
-        .mockRejectedValue(new Error('API rate limit exceeded'));
+      const mockGenerateRecipe = jest.fn().mockRejectedValue(new Error('API rate limit exceeded'));
 
       await expect(
         mockGenerateRecipe('Recipe', { detectedIngredients: ['chicken'] })
@@ -132,19 +131,19 @@ describe('OpenAI Service Tests', () => {
         macros: { protein_g: 35, carbs_g: 20, fat_g: 18 },
         ingredients: [
           { item: 'chicken', quantity: '500g', fromPantry: false },
-          { item: 'italian herbs', quantity: '2 tsp', fromPantry: true }
+          { item: 'italian herbs', quantity: '2 tsp', fromPantry: true },
         ],
         steps: [
           { order: 1, instruction: 'Season chicken' },
           { order: 2, instruction: 'Cook until golden' },
-          { order: 3, instruction: 'Serve hot' }
+          { order: 3, instruction: 'Serve hot' },
         ],
-        socialCaption: 'Italian style chicken!'
+        socialCaption: 'Italian style chicken!',
       });
 
       const result = await mockGenerateRecipe('Italian Chicken', {
         detectedIngredients: ['chicken', 'herbs'],
-        cuisinePreferences: ['italian']
+        cuisinePreferences: ['italian'],
       });
 
       expect(result.cuisine).toBe('Italian');
@@ -165,21 +164,21 @@ describe('OpenAI Service Tests', () => {
           { item: 'quinoa', quantity: '1 cup', fromPantry: false },
           { item: 'vegetables', quantity: '2 cups', fromPantry: false },
           { item: 'feta', quantity: '100g', fromPantry: false },
-          { item: 'olive oil', quantity: '2 tbsp', fromPantry: true }
+          { item: 'olive oil', quantity: '2 tbsp', fromPantry: true },
         ],
         steps: [
           { order: 1, instruction: 'Cook quinoa' },
           { order: 2, instruction: 'Grill chicken' },
           { order: 3, instruction: 'Prepare vegetables' },
           { order: 4, instruction: 'Assemble bowl' },
-          { order: 5, instruction: 'Drizzle with oil' }
+          { order: 5, instruction: 'Drizzle with oil' },
         ],
-        socialCaption: 'Healthy Mediterranean bowl!'
+        socialCaption: 'Healthy Mediterranean bowl!',
       });
 
       const result = await mockGenerateRecipe('Mediterranean Bowl', {
         detectedIngredients: ['chicken', 'quinoa', 'vegetables', 'feta'],
-        cuisinePreferences: ['mediterranean']
+        cuisinePreferences: ['mediterranean'],
       });
 
       expect(result.ingredients.length).toBeGreaterThan(3);
@@ -196,31 +195,31 @@ describe('OpenAI Service Tests', () => {
           cuisine: 'American',
           totalTimeMinutes: 30,
           difficulty: 'easy',
-          oneSentenceTeaser: 'Juicy grilled chicken with herbs'
+          oneSentenceTeaser: 'Juicy grilled chicken with herbs',
         },
         {
           title: 'Chicken Stir Fry',
           cuisine: 'Asian',
           totalTimeMinutes: 25,
           difficulty: 'medium',
-          oneSentenceTeaser: 'Quick and flavorful stir fry'
+          oneSentenceTeaser: 'Quick and flavorful stir fry',
         },
         {
           title: 'Chicken Soup',
           cuisine: 'American',
           totalTimeMinutes: 45,
           difficulty: 'easy',
-          oneSentenceTeaser: 'Comforting homemade chicken soup'
-        }
+          oneSentenceTeaser: 'Comforting homemade chicken soup',
+        },
       ]);
 
       const suggestions = await mockSuggestRecipes({
-        detectedIngredients: ['chicken']
+        detectedIngredients: ['chicken'],
       });
 
       expect(suggestions).toHaveLength(3);
       expect(suggestions[0].title).toContain('Chicken');
-      expect(suggestions.every(s => s.totalTimeMinutes > 0)).toBe(true);
+      expect(suggestions.every((s) => s.totalTimeMinutes > 0)).toBe(true);
     });
 
     it('should filter suggestions by time available', async () => {
@@ -230,25 +229,26 @@ describe('OpenAI Service Tests', () => {
           cuisine: 'American',
           totalTimeMinutes: 15,
           difficulty: 'easy',
-          oneSentenceTeaser: 'Fresh and quick salad'
-        }
+          oneSentenceTeaser: 'Fresh and quick salad',
+        },
       ]);
 
       const suggestions = await mockSuggestRecipes({
         detectedIngredients: ['lettuce', 'tomato'],
-        timeAvailable: '15 minutes'
+        timeAvailable: '15 minutes',
       });
 
-      expect(suggestions.every(s => s.totalTimeMinutes <= 15)).toBe(true);
+      expect(suggestions.every((s) => s.totalTimeMinutes <= 15)).toBe(true);
     });
 
     it('should handle suggestion generation errors', async () => {
-      const mockSuggestRecipes = jest.fn()
+      const mockSuggestRecipes = jest
+        .fn()
         .mockRejectedValue(new Error('Failed to generate suggestions'));
 
-      await expect(
-        mockSuggestRecipes({ detectedIngredients: ['chicken'] })
-      ).rejects.toThrow('Failed to generate suggestions');
+      await expect(mockSuggestRecipes({ detectedIngredients: ['chicken'] })).rejects.toThrow(
+        'Failed to generate suggestions'
+      );
     });
   });
 
@@ -258,24 +258,32 @@ describe('OpenAI Service Tests', () => {
         if (!input.detectedIngredients || input.detectedIngredients.length === 0) {
           throw new Error('At least one ingredient is required');
         }
-        if (input.skillLevel && !['beginner', 'intermediate', 'advanced'].includes(input.skillLevel)) {
+        if (
+          input.skillLevel &&
+          !['beginner', 'intermediate', 'advanced'].includes(input.skillLevel)
+        ) {
           throw new Error('Invalid skill level');
         }
         return true;
       };
 
-      expect(() => validateInput({ detectedIngredients: [] }))
-        .toThrow('At least one ingredient is required');
+      expect(() => validateInput({ detectedIngredients: [] })).toThrow(
+        'At least one ingredient is required'
+      );
 
-      expect(() => validateInput({ 
-        detectedIngredients: ['chicken'],
-        skillLevel: 'expert' 
-      })).toThrow('Invalid skill level');
+      expect(() =>
+        validateInput({
+          detectedIngredients: ['chicken'],
+          skillLevel: 'expert',
+        })
+      ).toThrow('Invalid skill level');
 
-      expect(validateInput({ 
-        detectedIngredients: ['chicken'],
-        skillLevel: 'beginner'
-      })).toBe(true);
+      expect(
+        validateInput({
+          detectedIngredients: ['chicken'],
+          skillLevel: 'beginner',
+        })
+      ).toBe(true);
     });
 
     it('should sanitize user input', () => {
@@ -283,9 +291,8 @@ describe('OpenAI Service Tests', () => {
         return input.replace(/<script>/gi, '').trim();
       };
 
-      expect(sanitizeInput('<script>alert("xss")</script>chicken'))
-        .toBe('alert("xss")chicken');
-      
+      expect(sanitizeInput('<script>alert("xss")</script>chicken')).toBe('alert("xss")chicken');
+
       expect(sanitizeInput('  chicken  ')).toBe('chicken');
     });
   });
@@ -312,41 +319,39 @@ describe('OpenAI Service Tests', () => {
     it('should handle concurrent recipe generations', async () => {
       const mockGenerateRecipe = jest.fn().mockResolvedValue({
         title: 'Concurrent Recipe',
-        ingredients: []
+        ingredients: [],
       });
 
-      const promises = Array.from({ length: 5 }, () => 
+      const promises = Array.from({ length: 5 }, () =>
         mockGenerateRecipe('Recipe', { detectedIngredients: ['chicken'] })
       );
 
       const results = await Promise.all(promises);
-      
+
       expect(results).toHaveLength(5);
       expect(mockGenerateRecipe).toHaveBeenCalledTimes(5);
     });
 
     it('should timeout long-running generations', async () => {
       const mockGenerateWithTimeout = jest.fn(async () => {
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise((resolve) => setTimeout(resolve, 100));
         return { title: 'Recipe' };
       });
 
       const withTimeout = async (promise: Promise<any>, ms: number) => {
-        const timeout = new Promise((_, reject) => 
+        const timeout = new Promise((_, reject) =>
           setTimeout(() => reject(new Error('Timeout')), ms)
         );
         return Promise.race([promise, timeout]);
       };
 
       // Should succeed within timeout
-      await expect(
-        withTimeout(mockGenerateWithTimeout(), 200)
-      ).resolves.toEqual({ title: 'Recipe' });
+      await expect(withTimeout(mockGenerateWithTimeout(), 200)).resolves.toEqual({
+        title: 'Recipe',
+      });
 
       // Should timeout
-      await expect(
-        withTimeout(mockGenerateWithTimeout(), 50)
-      ).rejects.toThrow('Timeout');
+      await expect(withTimeout(mockGenerateWithTimeout(), 50)).rejects.toThrow('Timeout');
     });
   });
 });

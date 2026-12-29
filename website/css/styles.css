@@ -5,6 +5,21 @@
     box-sizing: border-box;
 }
 
+.skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    background: #2D1B69;
+    color: #fff;
+    padding: 8px 12px;
+    z-index: 1000;
+}
+
+.skip-link:focus {
+    left: 8px;
+    top: 8px;
+}
+
 :root {
     --primary-color: #FF6B35;
     --secondary-color: #2D1B69;
@@ -185,6 +200,9 @@ p {
     flex-direction: column;
     gap: 4px;
     cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 8px;
 }
 
 .mobile-menu-btn span {

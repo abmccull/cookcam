@@ -1,45 +1,10 @@
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Alert,
-  Animated,
-  Share,
-  Modal,
-  TextInput,
-  ActivityIndicator,
-} from "react-native";
-import {
-  Settings,
-  ChevronRight,
-  LogOut,
-  Camera,
-  Shield,
-  HelpCircle,
-  Zap,
-  Trophy,
-  Flame,
-  BarChart3,
-  Share2,
-  Trash2,
-  AlertTriangle,
-  X,
-  DollarSign,
-} from "lucide-react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Alert, Animated, Share, Modal, TextInput, ActivityIndicator } from "react-native";
+import { Settings, ChevronRight, LogOut, Camera, Shield, HelpCircle, Zap, Trophy, Flame, BarChart3, Share2, Trash2, AlertTriangle, X, DollarSign } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "../context/AuthContext";
 import { useGamification } from "../context/GamificationContext";
-import {
-  scale,
-  verticalScale,
-  moderateScale,
-  responsive,
-  isSmallScreen,
-} from "../utils/responsive";
+import { scale, verticalScale, moderateScale, responsive, isSmallScreen } from "../utils/responsive";
 import ChefBadge from "../components/ChefBadge";
 import * as Haptics from "expo-haptics";
 import StreakCalendar from "../components/StreakCalendar";
@@ -167,7 +132,7 @@ const ProfileScreen = ({ navigation }: ProfileScreenProps) => {
         uri: imageUri,
         type: "image/jpeg",
         name: "profile-photo.jpg",
-      } as unknown);
+      } as unknown as Blob);
 
       // Upload to backend
       const response = await cookCamApi.uploadProfilePhoto(formData);
@@ -250,7 +215,11 @@ const ProfileScreen = ({ navigation }: ProfileScreenProps) => {
     }
   };
 
-  const handleBadgePress = (badge: unknown) => {
+  const handleBadgePress = (badge: {
+    name: string;
+    description: string;
+    unlockedAt?: Date;
+  }) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     const unlockedText = badge.unlockedAt

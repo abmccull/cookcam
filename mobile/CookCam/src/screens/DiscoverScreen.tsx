@@ -1,29 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
-  TextInput,
-  Animated,
-  Alert} from "react-native";
-import {
-  Search,
-  TrendingUp,
-  Clock,
-  ChefHat,
-  Flame,
-  _Globe,
-  Star,
-  Gift,
-  _Brain} from "lucide-react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Animated, Alert } from "react-native";
+import { Search, TrendingUp, Clock, ChefHat, Flame, Star, Gift } from "lucide-react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../App";
 import { recipeService, ingredientService } from "../services/api";
 import * as Haptics from "expo-haptics";
 import logger from "../utils/logger";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
 
 interface TrendingRecipe {
   id: string;
@@ -42,12 +25,12 @@ interface DiscoverScreenProps {
 
 const DiscoverScreen = ({ navigation }: DiscoverScreenProps) => {
   const [searchQuery, setSearchQuery] = useState("");
-  const { addXP, _unlockBadge } = useGamification();
+  const { addXP } = useGamification();
   const [dailyBonusClaimed, setDailyBonusClaimed] = useState(false);
   const [selectedCuisine, setSelectedCuisine] = useState<string | null>(null);
   const [trendingRecipes, setTrendingRecipes] = useState<TrendingRecipe[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchResults, setSearchResults] = useState<unknown[]>([]);
+  const [searchResults, setSearchResults] = useState<Array<Record<string, any>>>([]);
   const [error, setError] = useState<string | null>(null);
 
   // Animation values
@@ -121,8 +104,11 @@ const DiscoverScreen = ({ navigation }: DiscoverScreenProps) => {
         logger.debug("✅ Trending recipes loaded:", response.data);
 
         // Transform API data to our format
-        const transformedRecipes = response.data.map(
-          (recipe: unknown, index: number) => ({
+        const recipeRows = Array.isArray(response.data)
+          ? response.data
+          : [];
+        const transformedRecipes = recipeRows.map(
+          (recipe: Record<string, any>, index: number) => ({
             id: recipe.id || `recipe-${index}`,
             title: recipe.title || `Recipe ${index + 1}`,
             creator: recipe.creator_name || `Chef ${index + 1}`,
@@ -166,14 +152,14 @@ const DiscoverScreen = ({ navigation }: DiscoverScreenProps) => {
 
       if (recipeResponse.success && recipeResponse.data?.recipes) {
         results.push(
-          ...recipeResponse.data.recipes.map((r: unknown) => ({
+          ...recipeResponse.data.recipes.map((r: Record<string, any>) => ({
             ...r,
             type: "recipe"})));
       }
 
       if (ingredientResponse.success && ingredientResponse.data) {
         results.push(
-          ...ingredientResponse.data.map((i: unknown) => ({
+          ...(Array.isArray(ingredientResponse.data) ? ingredientResponse.data : []).map((i: Record<string, any>) => ({
             ...i,
             type: "ingredient"})));
       }
@@ -219,9 +205,19 @@ const DiscoverScreen = ({ navigation }: DiscoverScreenProps) => {
     }
 
     // Navigate to recipe
-    navigation.navigate("Home", {
-      screen: "CookMode",
-      params: { recipe }});
+    navigation.navigate("CookMode", {
+      recipeId: recipe.id,
+      recipe: {
+        id: recipe.id,
+        title: recipe.title,
+        description: recipe.title,
+        ingredients: [],
+        steps: [],
+        totalTime: recipe.prepTime,
+        difficulty: recipe.difficulty || "Easy",
+        servings: 2,
+      },
+    });
   };
 
   const showErrorAlert = () => {

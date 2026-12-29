@@ -1,24 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
-  Animated,
-  ActivityIndicator,
-  RefreshControl,
-  _FlatList} from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Animated, ActivityIndicator, RefreshControl } from "react-native";
 import OptimizedImage from "../components/OptimizedImage";
-import {
-  Heart,
-  Clock,
-  ChefHat,
-  Star,
-  Trophy,
-  TrendingUp,
-  _Award} from "lucide-react-native";
+import { Heart, Clock, ChefHat, Star, Trophy, TrendingUp } from "lucide-react-native";
 import { useGamification } from "../context/GamificationContext";
 import { useAuth } from "../context/AuthContext";
 import { cookCamApi } from "../services/cookCamApi";
@@ -74,7 +57,7 @@ const FavoritesScreen = ({ navigation }: FavoritesScreenProps) => {
   const [completedRecipes, setCompletedRecipes] = useState<SavedRecipe[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const { _addXP } = useGamification();
+  const { addXP: _addXP } = useGamification();
   const { user } = useAuth();
 
   // Track last user ID to prevent unnecessary loads
@@ -108,9 +91,9 @@ const FavoritesScreen = ({ navigation }: FavoritesScreenProps) => {
         if (Array.isArray(savedRecipesArray)) {
           // Transform API response to match SavedRecipe interface
           const transformedRecipes: SavedRecipe[] = savedRecipesArray.map(
-            (savedRecipe: unknown) => ({
-              created_at: savedRecipe.created_at,
-              recipe: savedRecipe.recipe}));
+            (savedRecipe: { created_at?: string; recipe?: SavedRecipe["recipe"] }) => ({
+              created_at: savedRecipe.created_at || "",
+              recipe: savedRecipe.recipe || { id: "", title: "Untitled" }}));
           setSavedRecipes(transformedRecipes);
         } else {
           logger.error("Saved recipes is not an array:", savedRecipesArray);
@@ -254,7 +237,7 @@ const FavoritesScreen = ({ navigation }: FavoritesScreenProps) => {
     100);
 
   // State for recommendations
-  const [recommendations, setRecommendations] = useState<unknown[]>([]);
+  const [recommendations, setRecommendations] = useState<Array<Record<string, any>>>([]);
   const [isLoadingRecommendations, setIsLoadingRecommendations] =
     useState(false);
 
@@ -345,14 +328,19 @@ const FavoritesScreen = ({ navigation }: FavoritesScreenProps) => {
         id: savedRecipe.recipe.id,
         title: savedRecipe.recipe.title,
         description: savedRecipe.recipe.description || "",
-        ingredients: savedRecipe.recipe.ingredients || [],
+        ingredients: (savedRecipe.recipe.ingredients || []).map((item) =>
+          typeof item === "string" ? item : String((item as { name?: string }).name || item),
+        ),
         steps:
-          savedRecipe.recipe.instructions?.map((inst: unknown, index: number) => ({
-            step: index + 1,
-            instruction:
-              typeof inst === "string" ? inst : inst.instruction || "",
-            time: inst.time,
-            temperature: inst.temperature})) || [],
+          savedRecipe.recipe.instructions?.map((inst: unknown, index: number) => {
+            const step = typeof inst === "string" ? { instruction: inst } : (inst as { instruction?: string; time?: number; temperature?: string });
+            return {
+              step: index + 1,
+              instruction: step.instruction || "",
+              time: step.time,
+              temperature: step.temperature,
+            };
+          }) || [],
         totalTime: savedRecipe.recipe.total_time_minutes || 0,
         difficulty: savedRecipe.recipe.difficulty || "Medium",
         servings: savedRecipe.recipe.servings || 4}});
@@ -503,17 +491,20 @@ const FavoritesScreen = ({ navigation }: FavoritesScreenProps) => {
                             id: rec.recipe?.id || rec.id,
                             title: rec.recipe?.title || rec.title,
                             description: rec.recipe?.description || "",
-                            ingredients: rec.recipe?.ingredients || [],
+                            ingredients: (rec.recipe?.ingredients || []).map((item: unknown) =>
+                              typeof item === "string" ? item : String((item as { name?: string }).name || item),
+                            ),
                             steps:
                               rec.recipe?.instructions?.map(
-                                (inst: unknown, index: number) => ({
-                                  step: index + 1,
-                                  instruction:
-                                    typeof inst === "string"
-                                      ? inst
-                                      : inst.instruction || "",
-                                  time: inst.time,
-                                  temperature: inst.temperature})) || [],
+                                (inst: unknown, index: number) => {
+                                  const step = typeof inst === "string" ? { instruction: inst } : (inst as { instruction?: string; time?: number; temperature?: string });
+                                  return {
+                                    step: index + 1,
+                                    instruction: step.instruction || "",
+                                    time: step.time,
+                                    temperature: step.temperature,
+                                  };
+                                }) || [],
                             totalTime: rec.recipe?.total_time_minutes || 0,
                             difficulty: rec.recipe?.difficulty || "Medium",
                             servings: rec.recipe?.servings || 4}});

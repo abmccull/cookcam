@@ -1,3 +1,5 @@
+import { Animated } from "react-native";
+import type { AppNavigation, AppRoute } from "../types/navigation";
 /**
  * CookMode Types and Interfaces
  * Shared types for cooking mode functionality
@@ -14,15 +16,15 @@ export interface CookingStep {
 }
 
 export interface CookModeScreenProps {
-  navigation: unknown;
-  route: unknown;
+  navigation: AppNavigation;
+  route: AppRoute;
 }
 
 export interface Recipe {
   id?: string;
   title?: string;
-  instructions?: unknown[];
-  ingredients?: unknown[];
+  instructions?: Array<string | { step?: number; instruction?: string; time?: number; tips?: string; temperature?: string }>;
+  ingredients?: Array<string | { amount?: string; unit?: string; name?: string }>;
   isGenerated?: boolean;
 }
 
@@ -48,14 +50,14 @@ export interface ProgressSectionProps {
   totalSteps: number;
   completedSteps: number;
   progress: number;
-  progressAnim: unknown; // Animated.Value
+  progressAnim: Animated.Value;
 }
 
 export interface StepCardProps {
   currentStepData?: CookingStep;
   currentStep: number;
   totalSteps: number;
-  stepTranslateX: unknown; // Animated.Value
+  stepTranslateX: Animated.Value;
   onShowIngredients: () => void;
   onShowAllSteps: () => void;
   nextStepPreview?: string;
@@ -74,7 +76,7 @@ export interface NavigationControlsProps {
 
 export interface IngredientsModalProps {
   visible: boolean;
-  ingredients?: unknown[];
+  ingredients?: Array<string | { amount?: string; unit?: string; name?: string }>;
   onClose: () => void;
 }
 

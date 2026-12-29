@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { supabase, createAuthenticatedClient, supabaseServiceRole } from '../index';
 import { authenticateUser, AuthenticatedRequest } from '../middleware/auth';
 import { logger } from '../utils/logger';
+import { resolveXpAward } from '../utils/xpAwards';
 
 const router = Router();
 
@@ -11,7 +12,7 @@ router.post(
   authenticateUser,
   async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     try {
-      const { xp_amount, action, metadata = {} } = req.body;
+      const { action, metadata = {} } = req.body;
       const userId = req.user?.id;
 
       if (!userId) {
@@ -19,8 +20,15 @@ router.post(
         return;
       }
 
-      if (!xp_amount || !action) {
-        res.status(400).json({ error: 'XP amount and action are required' });
+      if (!action) {
+        res.status(400).json({ error: 'Action is required' });
+        return;
+      }
+
+      // Clients cannot choose the XP amount. Awards come from the server map.
+      const xp_amount = resolveXpAward(action);
+      if (xp_amount <= 0) {
+        res.status(400).json({ error: 'Unknown or invalid XP action' });
         return;
       }
 

@@ -31,13 +31,15 @@ describe('Real Service Integration Tests', () => {
     });
 
     it('should handle getUserSubscription with non-existent user', async () => {
-      const result = await subscriptionService.getUserSubscription('non-existent-user-' + Date.now());
+      const result = await subscriptionService.getUserSubscription(
+        'non-existent-user-' + Date.now()
+      );
       expect(result).toBeNull();
     });
 
     it('should return free tier for new user', async () => {
       const tier = await subscriptionService.getUserTier('new-user-' + Date.now());
-      
+
       expect(tier).toBeDefined();
       expect(tier.slug).toBe('free');
       expect(tier.price_monthly).toBe(0);
@@ -58,24 +60,24 @@ describe('Real Service Integration Tests', () => {
           chat: {
             completions: {
               create: jest.fn().mockResolvedValue({
-                choices: [{
-                  message: {
-                    content: JSON.stringify({
-                      title: 'Test Recipe',
-                      ingredients: [
-                        { name: 'chicken', amount: '2 pieces', unit: 'pieces' }
-                      ],
-                      instructions: ['Cook the chicken'],
-                      prepTime: 10,
-                      cookTime: 20,
-                      servings: 2,
-                      difficulty: 'easy'
-                    })
-                  }
-                }]
-              })
-            }
-          }
+                choices: [
+                  {
+                    message: {
+                      content: JSON.stringify({
+                        title: 'Test Recipe',
+                        ingredients: [{ name: 'chicken', amount: '2 pieces', unit: 'pieces' }],
+                        instructions: ['Cook the chicken'],
+                        prepTime: 10,
+                        cookTime: 20,
+                        servings: 2,
+                        difficulty: 'easy',
+                      }),
+                    },
+                  },
+                ],
+              }),
+            },
+          },
         }));
       });
     });
@@ -89,10 +91,10 @@ describe('Real Service Integration Tests', () => {
       try {
         const input = {
           detectedIngredients: ['chicken'],
-          timeAvailable: '30 minutes'
+          timeAvailable: '30 minutes',
         };
         const result = await generateFullRecipe('Test Recipe', input);
-        
+
         // If mocking works, we should get a result
         expect(result).toBeDefined();
       } catch (error) {
@@ -113,7 +115,7 @@ describe('Real Service Integration Tests', () => {
         // Test basic query structure without expecting data
         const query = supabase.from('users').select('id').limit(1);
         expect(query).toBeDefined();
-        
+
         // Don't execute the query to avoid database dependencies
         // Just test that the query builder works
       } catch (error) {
@@ -192,14 +194,12 @@ describe('Real Service Integration Tests', () => {
       const subscriptionService = new SubscriptionService();
       const testUserId = 'perf-test-' + Date.now();
 
-      const promises = Array.from({ length: 5 }, () =>
-        subscriptionService.getUserTier(testUserId)
-      );
+      const promises = Array.from({ length: 5 }, () => subscriptionService.getUserTier(testUserId));
 
       const results = await Promise.all(promises);
 
       expect(results).toHaveLength(5);
-      expect(results.every(tier => tier.slug === 'free')).toBe(true);
+      expect(results.every((tier) => tier.slug === 'free')).toBe(true);
     });
 
     it('should complete operations within reasonable time', async () => {
@@ -218,7 +218,7 @@ describe('Real Service Integration Tests', () => {
   describe('Service Constants and Configuration', () => {
     it('should have subscription tier constants defined', () => {
       const { SUBSCRIPTION_TIERS, FEATURES } = require('../subscriptionService');
-      
+
       expect(SUBSCRIPTION_TIERS).toBeDefined();
       expect(SUBSCRIPTION_TIERS.FREE).toBeDefined();
       expect(SUBSCRIPTION_TIERS.REGULAR).toBeDefined();
@@ -231,7 +231,7 @@ describe('Real Service Integration Tests', () => {
 
     it('should have valid tier pricing structure', () => {
       const { SUBSCRIPTION_TIERS } = require('../subscriptionService');
-      
+
       expect(SUBSCRIPTION_TIERS.FREE.price).toBe(0);
       expect(SUBSCRIPTION_TIERS.REGULAR.price).toBeGreaterThan(0);
       expect(SUBSCRIPTION_TIERS.CREATOR.price).toBeGreaterThan(SUBSCRIPTION_TIERS.REGULAR.price);
@@ -242,7 +242,7 @@ describe('Real Service Integration Tests', () => {
     it('should have required dependencies available', () => {
       // Test that core dependencies are available
       expect(supabase).toBeDefined();
-      
+
       // Test Stripe dependency (should handle missing key gracefully)
       try {
         const Stripe = require('stripe');
@@ -265,10 +265,7 @@ describe('Real Service Integration Tests', () => {
     it('should handle actual Supabase operations', async () => {
       try {
         // Test that we can construct queries (don't execute to avoid DB dependencies)
-        const query = supabase
-          .from('subscription_tiers')
-          .select('*')
-          .eq('id', 1);
+        const query = supabase.from('subscription_tiers').select('*').eq('id', 1);
 
         expect(query).toBeDefined();
       } catch (error) {
@@ -279,7 +276,7 @@ describe('Real Service Integration Tests', () => {
 
     it('should handle subscription service database calls', async () => {
       const subscriptionService = new SubscriptionService();
-      
+
       // This should work even without database connection (returns free tier)
       const tier = await subscriptionService.getUserTier('db-test-user');
       expect(tier).toBeDefined();

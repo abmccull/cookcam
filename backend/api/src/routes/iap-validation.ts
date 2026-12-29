@@ -1,4 +1,4 @@
-import { Router, Request, Response } from 'express';
+import { Router, Response } from 'express';
 import { authenticateUser, AuthenticatedRequest } from '../middleware/auth';
 import { logger } from '../utils/logger';
 import { iapValidationService } from '../services/iapValidationService';
@@ -36,8 +36,8 @@ async function updateUserSubscription(
     }
 
     // Calculate subscription end date from validation result
-    const currentPeriodEnd = validationData.expiryDate || 
-      new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // Default: 30 days
+    const currentPeriodEnd =
+      validationData.expiryDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // Default: 30 days
 
     const transactionId = validationData.transactionId;
 
@@ -109,97 +109,105 @@ async function updateUserSubscription(
 }
 
 // Main validation endpoint (refactored to use enhanced service)
-router.post('/validate-receipt', authenticateUser, async (req: AuthenticatedRequest, res: Response) => {
-  try {
-    const userId = req.user!.id;
-    const { platform, productId } = req.body as ReceiptValidationRequest;
+router.post(
+  '/validate-receipt',
+  authenticateUser,
+  async (req: AuthenticatedRequest, res: Response) => {
+    try {
+      const userId = req.user!.id;
+      const { platform, productId } = req.body as ReceiptValidationRequest;
 
-    if (!platform || !productId) {
-      throw new AppError('Missing platform or productId', 400, 'INVALID_REQUEST');
-    }
-
-    logger.debug(`🧾 Validating ${platform} receipt for user ${userId}, product ${productId}`);
-
-    let validationResult;
-
-    if (platform === 'ios') {
-      const { receipt } = req.body as AppleReceiptValidationRequest;
-      if (!receipt) {
-        throw new AppError('Receipt data is required for iOS validation', 400, 'MISSING_RECEIPT');
+      if (!platform || !productId) {
+        throw new AppError('Missing platform or productId', 400, 'INVALID_REQUEST');
       }
 
-      // Use enhanced service with retry and deduplication
-      validationResult = await iapValidationService.validateAppleReceipt(
-        userId,
-        receipt,
-        productId
-      );
-    } else if (platform === 'android') {
-      const { purchaseToken } = req.body as AndroidReceiptValidationRequest;
-      if (!purchaseToken) {
-        throw new AppError('Purchase token is required for Android validation', 400, 'MISSING_TOKEN');
+      logger.debug(`🧾 Validating ${platform} receipt for user ${userId}, product ${productId}`);
+
+      let validationResult;
+
+      if (platform === 'ios') {
+        const { receipt } = req.body as AppleReceiptValidationRequest;
+        if (!receipt) {
+          throw new AppError('Receipt data is required for iOS validation', 400, 'MISSING_RECEIPT');
+        }
+
+        // Use enhanced service with retry and deduplication
+        validationResult = await iapValidationService.validateAppleReceipt(
+          userId,
+          receipt,
+          productId
+        );
+      } else if (platform === 'android') {
+        const { purchaseToken } = req.body as AndroidReceiptValidationRequest;
+        if (!purchaseToken) {
+          throw new AppError(
+            'Purchase token is required for Android validation',
+            400,
+            'MISSING_TOKEN'
+          );
+        }
+
+        // Use enhanced service with retry and deduplication
+        validationResult = await iapValidationService.validateGooglePlayPurchase(
+          userId,
+          purchaseToken,
+          productId
+        );
+      } else {
+        throw new AppError('Platform must be either "ios" or "android"', 400, 'INVALID_PLATFORM');
       }
 
-      // Use enhanced service with retry and deduplication
-      validationResult = await iapValidationService.validateGooglePlayPurchase(
-        userId,
-        purchaseToken,
-        productId
-      );
-    } else {
-      throw new AppError('Platform must be either "ios" or "android"', 400, 'INVALID_PLATFORM');
-    }
+      if (validationResult.success) {
+        // Update user subscription
+        await updateUserSubscription(userId, productId, platform, validationResult);
 
-    if (validationResult.success) {
-      // Update user subscription
-      await updateUserSubscription(userId, productId, platform, validationResult);
-
-      logger.info('✅ IAP validation successful', {
-        userId,
-        platform,
-        productId,
-        transactionId: validationResult.transactionId,
-      });
-
-      res.json({
-        success: true,
-        message: 'Subscription activated successfully',
-        subscription: {
+        logger.info('✅ IAP validation successful', {
+          userId,
           platform,
           productId,
-          status: 'active',
           transactionId: validationResult.transactionId,
-          environment: validationResult.environment,
-        },
-      });
-    } else {
-      logger.warn('⚠️  IAP validation failed', {
-        userId,
-        platform,
-        productId,
-        error: validationResult.error,
-        shouldRetry: validationResult.shouldRetry,
+        });
+
+        res.json({
+          success: true,
+          message: 'Subscription activated successfully',
+          subscription: {
+            platform,
+            productId,
+            status: 'active',
+            transactionId: validationResult.transactionId,
+            environment: validationResult.environment,
+          },
+        });
+      } else {
+        logger.warn('⚠️  IAP validation failed', {
+          userId,
+          platform,
+          productId,
+          error: validationResult.error,
+          shouldRetry: validationResult.shouldRetry,
+        });
+
+        // Return appropriate status code
+        const statusCode = validationResult.shouldRetry ? 503 : 400;
+
+        res.status(statusCode).json({
+          success: false,
+          error: validationResult.error || 'Receipt validation failed',
+          shouldRetry: validationResult.shouldRetry,
+        });
+      }
+    } catch (error: any) {
+      logger.error('❌ Receipt validation error', {
+        error: error.message,
+        userId: req.user?.id,
+        platform: req.body.platform,
       });
 
-      // Return appropriate status code
-      const statusCode = validationResult.shouldRetry ? 503 : 400;
-      
-      res.status(statusCode).json({
-        success: false,
-        error: validationResult.error || 'Receipt validation failed',
-        shouldRetry: validationResult.shouldRetry,
-      });
+      // Let the global error handler deal with it
+      throw error;
     }
-  } catch (error: any) {
-    logger.error('❌ Receipt validation error', {
-      error: error.message,
-      userId: req.user?.id,
-      platform: req.body.platform,
-    });
-    
-    // Let the global error handler deal with it
-    throw error;
   }
-});
+);
 
 export default router;

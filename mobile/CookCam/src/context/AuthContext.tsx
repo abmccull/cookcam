@@ -4,10 +4,7 @@ import React, {
   useState,
   useEffect,
   ReactNode} from "react";
-import {
-  secureStorage,
-  SECURE_KEYS,
-  STORAGE_KEYS} from "../services/secureStorage";
+import { secureStorage, SECURE_KEYS, STORAGE_KEYS } from "../services/secureStorage";
 import { supabase } from "../services/supabaseClient";
 import BiometricAuthService from "../services/biometricAuth";
 import { apiClient } from "../services/api";

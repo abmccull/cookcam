@@ -1,36 +1,14 @@
 import React, { useState } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  Switch,
-} from "react-native";
-import {
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  User,
-  ChevronLeft,
-  DollarSign,
-  Check,
-  X,
-} from "lucide-react-native";
+import { View, StyleSheet, Text, TouchableOpacity, SafeAreaView, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, Alert, ScrollView, Switch } from "react-native";
+import { Mail, Lock, Eye, EyeOff, User, ChevronLeft, DollarSign, Check, X } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
 import DeepLinkService from "../services/DeepLinkService";
 import { cookCamApi } from "../services/cookCamApi";
 import logger from "../utils/logger";
+import type { AppNavigation } from "../types/navigation";
 
 interface SignupScreenProps {
-  navigation: unknown;
+  navigation: AppNavigation;
 }
 
 interface PasswordValidation {

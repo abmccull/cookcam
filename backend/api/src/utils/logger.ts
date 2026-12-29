@@ -11,7 +11,7 @@ export enum LogLevel {
 
 class Logger {
   private isDevelopment = process.env.NODE_ENV !== 'production';
-  
+
   // Sensitive keys that should be scrubbed from logs (Phase 3.2: PII Protection)
   private sensitiveKeys = [
     'password',
@@ -34,12 +34,16 @@ class Logger {
    * Scrub sensitive data from log context (Phase 3.2)
    */
   private scrubSensitiveData(context?: LogContext): LogContext {
-    if (!context) return {};
+    if (!context) {
+      return {};
+    }
 
     const scrubbed: LogContext = {};
     for (const [key, value] of Object.entries(context)) {
       // Check if key is sensitive
-      if (this.sensitiveKeys.some(sensitive => key.toLowerCase().includes(sensitive.toLowerCase()))) {
+      if (
+        this.sensitiveKeys.some((sensitive) => key.toLowerCase().includes(sensitive.toLowerCase()))
+      ) {
         scrubbed[key] = '[REDACTED]';
       } else if (value && typeof value === 'object' && !Array.isArray(value)) {
         // Recursively scrub nested objects

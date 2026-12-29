@@ -14,17 +14,29 @@
     "mobile:submit:ios": "cd mobile/CookCam && npx eas submit --platform ios",
     "mobile:submit:android": "cd mobile/CookCam && npx eas submit --platform android",
     "mobile:update": "cd mobile/CookCam && npx eas update",
-    "backend": "cd backend && npm start",
-    "install:mobile": "cd mobile/CookCam && npm install",
-    "install:backend": "cd backend && npm install",
-    "install:all": "npm run install:mobile && npm run install:backend"
+    "backend": "cd backend/api && npm start",
+    "install:mobile": "cd mobile/CookCam && npm install --legacy-peer-deps",
+    "install:backend": "cd backend/api && npm install",
+    "install:all": "npm run install:mobile && npm run install:backend && npm run install:website",
+    "install:website": "cd website && npm install",
+    "lint": "npm run lint:backend && npm run lint:mobile",
+    "lint:backend": "cd backend/api && npm run lint",
+    "lint:mobile": "cd mobile/CookCam && npm run lint",
+    "typecheck": "npm run typecheck:backend && npm run typecheck:mobile",
+    "typecheck:backend": "cd backend/api && npm run type-check",
+    "typecheck:mobile": "cd mobile/CookCam && npm run typecheck",
+    "test": "npm run test:backend && npm run test:mobile",
+    "test:backend": "cd backend/api && npm test -- --coverage=false --forceExit",
+    "test:mobile": "cd mobile/CookCam && npm test -- --watchAll=false --coverage=false --forceExit",
+    "build:backend": "cd backend/api && npm run build",
+    "build:website": "cd website && npm run build"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-username/cookcam.git"
+    "url": "https://github.com/abmccull/cookcam.git"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
     "@react-native/virtualized-lists": "^0.80.0",

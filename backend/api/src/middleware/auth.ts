@@ -3,9 +3,22 @@ import jwt, { SignOptions } from 'jsonwebtoken';
 import { logger } from '../utils/logger';
 import { supabase } from '../index';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-jwt-secret-key-for-development';
-const JWT_REFRESH_SECRET =
-  process.env.JWT_REFRESH_SECRET || 'fallback-refresh-secret-key-for-development';
+function resolveJwtSecret(name: 'JWT_SECRET' | 'JWT_REFRESH_SECRET', fallback: string): string {
+  const value = process.env[name];
+  if (value) {
+    return value;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(`${name} must be set in production`);
+  }
+  return fallback;
+}
+
+const JWT_SECRET = resolveJwtSecret('JWT_SECRET', 'fallback-jwt-secret-key-for-development');
+const JWT_REFRESH_SECRET = resolveJwtSecret(
+  'JWT_REFRESH_SECRET',
+  'fallback-refresh-secret-key-for-development'
+);
 const JWT_EXPIRY = process.env.JWT_EXPIRY || '1h';
 const JWT_REFRESH_EXPIRY = process.env.JWT_REFRESH_EXPIRY || '7d';
 
