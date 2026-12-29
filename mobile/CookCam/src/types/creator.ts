@@ -1,4 +1,6 @@
+import { Animated } from "react-native";
 import React from "react";
+import type { AppNavigation } from "../types/navigation";
 
 export interface CreatorTier {
   id: number;
@@ -50,7 +52,7 @@ export interface CreatorEarnings {
 }
 
 export interface CreatorScreenProps {
-  navigation: unknown;
+  navigation: AppNavigation;
 }
 
 export interface CreatorTierCardProps {
@@ -58,8 +60,8 @@ export interface CreatorTierCardProps {
   nextTier: CreatorTier | undefined;
   analytics: CreatorAnalytics | null;
   progressToNext: number;
-  progressAnim: unknown;
-  fadeAnim: unknown;
+  progressAnim: Animated.Value;
+  fadeAnim: Animated.Value;
 }
 
 export interface CreatorLinkSectionProps {
@@ -89,16 +91,16 @@ export interface CreatorTipsSectionProps {
 }
 
 export interface SubscriptionGateProps {
-  navigation: unknown;
-  fadeAnim: unknown;
-  slideAnim: unknown;
+  navigation: AppNavigation;
+  fadeAnim: Animated.Value;
+  slideAnim: Animated.Value;
 }
 
 export interface CreatorOnboardingProps {
-  navigation: unknown;
-  fadeAnim: unknown;
-  slideAnim: unknown;
-  pulseAnim: unknown;
+  navigation: AppNavigation;
+  fadeAnim: Animated.Value;
+  slideAnim: Animated.Value;
+  pulseAnim: Animated.Value;
   onBecomeCreator: () => void;
 }
 
@@ -107,5 +109,5 @@ export interface CreatorSuccessStory {
   quote: string;
   author: string;
   stats: string;
-  icon?: unknown;
+  icon?: React.ComponentType<{ size?: number; color?: string }>;
 }

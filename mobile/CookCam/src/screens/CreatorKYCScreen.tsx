@@ -1,24 +1,9 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  Alert,
-  ActivityIndicator,
-  Linking,
-  ScrollView} from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity, SafeAreaView, Alert, ActivityIndicator, Linking, ScrollView } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { RootStackParamList } from "../App";
-import {
-  Building2,
-  DollarSign,
-  Shield,
-  Clock,
-  ExternalLink,
-  CheckCircle} from "lucide-react-native";
+import { Building2, DollarSign, Shield, Clock, ExternalLink, CheckCircle } from "lucide-react-native";
 import StripeConnectService, {
   CreatorAccountStatus} from "../services/StripeConnectService";
 import * as SecureStore from "expo-secure-store";
@@ -32,7 +17,7 @@ interface CreatorKYCScreenProps {
 
 const CreatorKYCScreen: React.FC<CreatorKYCScreenProps> = ({
   navigation,
-  _route}) => {
+}) => {
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [connectAccountId, setConnectAccountId] = useState<string | null>(null);

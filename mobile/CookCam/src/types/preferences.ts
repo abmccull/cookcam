@@ -1,3 +1,5 @@
+import { Animated } from "react-native";
+import type { AppNavigation } from "../types/navigation";
 /**
  * Preferences Screen Types
  * TypeScript interfaces for preference quiz components
@@ -50,7 +52,7 @@ export interface PreferencesState {
 }
 
 export interface PreferencesScreenProps {
-  navigation: unknown;
+  navigation?: AppNavigation;
   route: {
     params: {
       ingredients: unknown[];
@@ -63,7 +65,7 @@ export interface PreferencesScreenProps {
 export interface QuizProgressProps {
   currentStep: number;
   totalSteps: number;
-  progressAnim: unknown;
+  progressAnim: Animated.Value;
 }
 
 export interface QuizNavigationProps {

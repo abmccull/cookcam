@@ -259,7 +259,7 @@ class SubscriptionLifecycleService {
     expiresAt?: Date;
   }> {
     try {
-      const { _tier, canceledAt } = subscriptionState;
+      const { canceledAt } = subscriptionState;
 
       if (!canceledAt) {
         return { hasOffer: false };

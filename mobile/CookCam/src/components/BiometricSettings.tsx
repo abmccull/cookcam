@@ -1,20 +1,16 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  Switch} from "react-native";
+import { View, Text, StyleSheet, Alert, Switch, StyleProp, ViewStyle } from "react-native";
 import { Fingerprint, Scan, Shield, Info } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
-import BiometricAuthService from "../services/biometricAuth";
+import BiometricAuthService, {
+  BiometricCapabilities,
+} from "../services/biometricAuth";
 import { useAuth } from "../context/AuthContext";
 import { secureStorage } from "../services/secureStorage";
 import logger from "../utils/logger";
 
 interface BiometricSettingsProps {
-  style?: unknown;
+  style?: StyleProp<ViewStyle>;
 }
 
 const BiometricSettings: React.FC<BiometricSettingsProps> = ({ style }) => {
@@ -23,7 +19,7 @@ const BiometricSettings: React.FC<BiometricSettingsProps> = ({ style }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [biometricMethod, setBiometricMethod] = useState(
     "Biometric Authentication");
-  const [capabilities, setCapabilities] = useState<unknown>(null);
+  const [capabilities, setCapabilities] = useState<BiometricCapabilities | null>(null);
 
   const { user, enableBiometricLogin, disableBiometricLogin } = useAuth();
   const biometricService = BiometricAuthService.getInstance();

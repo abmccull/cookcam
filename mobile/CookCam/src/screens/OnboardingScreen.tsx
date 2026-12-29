@@ -1,14 +1,5 @@
 import React, { useState, useRef } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  Dimensions,
-  ScrollView,
-  Alert,
-} from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity, SafeAreaView, Dimensions, ScrollView, Alert } from "react-native";
 import { Camera, ChefHat, Trophy, ChevronRight } from "lucide-react-native";
 // import Animated, {
 //   useAnimatedStyle,

@@ -1,11 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import OptimizedImage from "./OptimizedImage";
-import {
-  Star,
-  Eye,
-  Heart,
-  ChefHat} from "lucide-react-native";
+import { Star, Eye, Heart, ChefHat } from "lucide-react-native";
 import ChefBadge from "./ChefBadge";
 
 interface RecipeCreatorCardProps {

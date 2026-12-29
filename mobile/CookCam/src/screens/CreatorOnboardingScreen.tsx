@@ -1,44 +1,18 @@
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  SafeAreaView,
-  Alert,
-  TextInput,
-  Animated,
-  Dimensions,
-  ActivityIndicator,
-  Linking} from "react-native";
-import {
-  ChefHat,
-  Users,
-  DollarSign,
-  CheckCircle,
-  ArrowRight,
-  Camera,
-  _Target,
-  Star,
-  Trophy,
-  _Share2,
-  Heart,
-  TrendingUp,
-  Clock,
-  Shield,
-  ExternalLink,
-  Building2} from "lucide-react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, SafeAreaView, Alert, TextInput, Animated, Dimensions, ActivityIndicator, Linking } from "react-native";
+import { ChefHat, Users, DollarSign, CheckCircle, ArrowRight, Camera, Star, Trophy, Heart, TrendingUp, Clock, Shield, ExternalLink, Building2 } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
 import { authService } from "../services/api";
 import StripeConnectService from "../services/StripeConnectService";
 import * as Haptics from "expo-haptics";
 import logger from "../utils/logger";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
+import type { AppNavigation } from "../types/navigation";
 
 const { width: _SCREEN_WIDTH } = Dimensions.get("window");
 
 interface CreatorOnboardingScreenProps {
-  navigation: unknown;
+  navigation: AppNavigation;
   route: {
     params?: {
       returnToTab?: string;
@@ -51,7 +25,7 @@ interface OnboardingStep {
   title: string;
   subtitle: string;
   description: string;
-  icon: unknown;
+  icon: React.ComponentType<{ size?: number; color?: string }>;
   color: string;
   requirement?: string;
 }

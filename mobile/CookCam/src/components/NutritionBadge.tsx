@@ -1,12 +1,7 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Zap, Activity } from "lucide-react-native";
-import {
-  scale,
-  verticalScale,
-  moderateScale,
-  responsive,
-} from "../utils/responsive";
+import { scale, verticalScale, moderateScale, responsive } from "../utils/responsive";
 
 interface NutritionData {
   calories: number;

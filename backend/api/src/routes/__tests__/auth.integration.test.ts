@@ -27,7 +27,7 @@ jest.mock('../../index', () => ({
     },
     from: jest.fn(() => ({
       select: jest.fn().mockReturnThis(),
-      insert: jest.fn().mockReturnThis(),  
+      insert: jest.fn().mockReturnThis(),
       update: jest.fn().mockReturnThis(),
       eq: jest.fn().mockReturnThis(),
       single: jest.fn(),
@@ -169,7 +169,7 @@ authRouter.put('/profile', mockAuthenticateUser, async (req: any, res) => {
     // Validate allowed fields
     const allowedFields = ['name', 'avatar_url', 'creator_bio'];
     const sanitizedUpdates = Object.keys(updates)
-      .filter(key => allowedFields.includes(key))
+      .filter((key) => allowedFields.includes(key))
       .reduce((obj, key) => {
         obj[key] = updates[key];
         return obj;
@@ -189,7 +189,11 @@ authRouter.put('/profile', mockAuthenticateUser, async (req: any, res) => {
       error: null,
     };
 
-    (supabase.from as jest.Mock)().update().eq().select().single.mockResolvedValue(mockUpdateResponse);
+    (supabase.from as jest.Mock)()
+      .update()
+      .eq()
+      .select()
+      .single.mockResolvedValue(mockUpdateResponse);
 
     res.json({
       success: true,
@@ -235,13 +239,11 @@ describe('Authentication Routes Integration Tests', () => {
 
   describe('POST /auth/signup', () => {
     it('should create new user account', async () => {
-      const response = await request(app)
-        .post('/auth/signup')
-        .send({
-          email: 'newuser@example.com',
-          password: 'SecurePass123!',
-          name: 'New User',
-        });
+      const response = await request(app).post('/auth/signup').send({
+        email: 'newuser@example.com',
+        password: 'SecurePass123!',
+        name: 'New User',
+      });
 
       expect(response.status).toBe(201);
       expect(response.body.success).toBe(true);
@@ -250,25 +252,21 @@ describe('Authentication Routes Integration Tests', () => {
     });
 
     it('should validate required fields', async () => {
-      const response = await request(app)
-        .post('/auth/signup')
-        .send({
-          email: 'test@example.com',
-          // Missing password and name
-        });
+      const response = await request(app).post('/auth/signup').send({
+        email: 'test@example.com',
+        // Missing password and name
+      });
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Missing required fields');
     });
 
     it('should normalize email addresses', async () => {
-      const response = await request(app)
-        .post('/auth/signup')
-        .send({
-          email: '  TEST@EXAMPLE.COM  ',
-          password: 'SecurePass123!',
-          name: 'Test User',
-        });
+      const response = await request(app).post('/auth/signup').send({
+        email: '  TEST@EXAMPLE.COM  ',
+        password: 'SecurePass123!',
+        name: 'Test User',
+      });
 
       expect(response.status).toBe(201);
       expect(response.body.user.email).toBe('test@example.com');
@@ -277,12 +275,10 @@ describe('Authentication Routes Integration Tests', () => {
 
   describe('POST /auth/login', () => {
     it('should authenticate valid credentials', async () => {
-      const response = await request(app)
-        .post('/auth/login')
-        .send({
-          email: 'test@example.com',
-          password: 'ValidPass123!',
-        });
+      const response = await request(app).post('/auth/login').send({
+        email: 'test@example.com',
+        password: 'ValidPass123!',
+      });
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
@@ -292,12 +288,10 @@ describe('Authentication Routes Integration Tests', () => {
     });
 
     it('should validate required login fields', async () => {
-      const response = await request(app)
-        .post('/auth/login')
-        .send({
-          email: 'test@example.com',
-          // Missing password
-        });
+      const response = await request(app).post('/auth/login').send({
+        email: 'test@example.com',
+        // Missing password
+      });
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Email and password are required');
@@ -309,12 +303,10 @@ describe('Authentication Routes Integration Tests', () => {
         new Error('Invalid credentials')
       );
 
-      const response = await request(app)
-        .post('/auth/login')
-        .send({
-          email: 'invalid@example.com',
-          password: 'wrongpassword',
-        });
+      const response = await request(app).post('/auth/login').send({
+        email: 'invalid@example.com',
+        password: 'wrongpassword',
+      });
 
       expect(response.status).toBe(401);
       expect(response.body.error).toBe('Invalid credentials');
@@ -381,11 +373,9 @@ describe('Authentication Routes Integration Tests', () => {
 
   describe('POST /auth/reset-password', () => {
     it('should send password reset email', async () => {
-      const response = await request(app)
-        .post('/auth/reset-password')
-        .send({
-          email: 'test@example.com',
-        });
+      const response = await request(app).post('/auth/reset-password').send({
+        email: 'test@example.com',
+      });
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
@@ -393,11 +383,9 @@ describe('Authentication Routes Integration Tests', () => {
     });
 
     it('should validate email field', async () => {
-      const response = await request(app)
-        .post('/auth/reset-password')
-        .send({
-          // Missing email
-        });
+      const response = await request(app).post('/auth/reset-password').send({
+        // Missing email
+      });
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Email is required');
@@ -411,13 +399,11 @@ describe('Authentication Routes Integration Tests', () => {
         new Error('Database connection failed')
       );
 
-      const response = await request(app)
-        .post('/auth/signup')
-        .send({
-          email: 'test@example.com',
-          password: 'ValidPass123!',
-          name: 'Test User',
-        });
+      const response = await request(app).post('/auth/signup').send({
+        email: 'test@example.com',
+        password: 'ValidPass123!',
+        name: 'Test User',
+      });
 
       expect(response.status).toBe(500);
       expect(response.body.error).toBe('Database connection failed');
@@ -435,12 +421,10 @@ describe('Authentication Routes Integration Tests', () => {
 
   describe('Security', () => {
     it('should not expose sensitive information', async () => {
-      const response = await request(app)
-        .post('/auth/login')
-        .send({
-          email: 'test@example.com',
-          password: 'ValidPass123!',
-        });
+      const response = await request(app).post('/auth/login').send({
+        email: 'test@example.com',
+        password: 'ValidPass123!',
+      });
 
       expect(response.body.user.password).toBeUndefined();
       expect(response.body.user.password_hash).toBeUndefined();
@@ -461,8 +445,7 @@ describe('Authentication Routes Integration Tests', () => {
       protectedApp.use(express.json());
       protectedApp.use('/api', protectedRouter);
 
-      const response = await request(protectedApp)
-        .get('/api/protected');
+      const response = await request(protectedApp).get('/api/protected');
 
       expect(response.status).toBe(401);
       expect(response.body.error).toBe('Authentication required');
@@ -472,18 +455,16 @@ describe('Authentication Routes Integration Tests', () => {
   describe('Performance', () => {
     it('should handle concurrent authentication requests', async () => {
       const promises = Array.from({ length: 5 }, () =>
-        request(app)
-          .post('/auth/login')
-          .send({
-            email: 'test@example.com',
-            password: 'ValidPass123!',
-          })
+        request(app).post('/auth/login').send({
+          email: 'test@example.com',
+          password: 'ValidPass123!',
+        })
       );
 
       const responses = await Promise.all(promises);
 
       expect(responses).toHaveLength(5);
-      expect(responses.every(r => r.status === 200)).toBe(true);
+      expect(responses.every((r) => r.status === 200)).toBe(true);
     });
   });
 });

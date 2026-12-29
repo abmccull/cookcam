@@ -100,9 +100,13 @@ export type RootStackParamList = {
       confidence: number;
       quantity?: string;
     }>;
+    imageUri?: string;
+    isSimulator?: boolean;
+    isManualInput?: boolean;
   };
   RecipeCards: {
-    ingredients: string[];
+    ingredients: Array<string | { name?: string }>;
+    preferences?: Record<string, unknown>;
     filters?: {
       cuisine?: string;
       maxTime?: number;
@@ -136,8 +140,14 @@ export type RootStackParamList = {
   Subscription: undefined;
   // PlanSelection - Moved to auth flow (duplicates removed from here)
   // PlanPaywall - Moved to auth flow (duplicates removed from here)
-  Preferences: undefined;
-  EnhancedPreferences: undefined;
+  Preferences: {
+    ingredients?: unknown[];
+    imageUri?: string;
+  } | undefined;
+  EnhancedPreferences: {
+    ingredients?: unknown[];
+    imageUri?: string;
+  } | undefined;
   NotificationPreferences: undefined;
   Discover: undefined;
   // RecipeCarousel - Moved to auth flow (used during onboarding demo)
@@ -367,7 +377,7 @@ function RootNavigator() {
     prefixes: ['cookcam://', 'https://cookcam.ai', 'https://www.cookcam.ai'],
     config: {
       screens: {
-        Welcome: 'signup',
+        Welcome: 'welcome',
         Login: 'login',
         Signup: 'signup',
         MainTabs: 'main',

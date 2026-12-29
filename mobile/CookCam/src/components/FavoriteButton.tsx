@@ -1,10 +1,5 @@
 import React, { useState, useRef } from "react";
-import {
-  TouchableOpacity,
-  StyleSheet,
-  ViewStyle,
-  Animated,
-} from "react-native";
+import { TouchableOpacity, StyleSheet, ViewStyle, Animated } from "react-native";
 import { Heart } from "lucide-react-native";
 import LottieView from "lottie-react-native";
 

@@ -1,10 +1,7 @@
 import React, { useCallback, useMemo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-  BottomTabNavigationProp,
-  BottomTabBarProps,
-} from "@react-navigation/bottom-tabs";
+import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Route } from "@react-navigation/native";
 import { Home, Heart, Trophy, Search, User, Plus } from "lucide-react-native";
 import { verticalScale, moderateScale, responsive } from "../utils/responsive";

@@ -1,20 +1,6 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  SafeAreaView,
-  ScrollView,
-  Dimensions} from "react-native";
-import {
-  Camera,
-  DollarSign,
-  Users,
-  Star,
-  Check,
-  TrendingUp,
-  ChefHat} from "lucide-react-native";
+import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView, Dimensions } from "react-native";
+import { Camera, DollarSign, Users, Star, Check, TrendingUp, ChefHat } from "lucide-react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { RootStackParamList } from "../App";

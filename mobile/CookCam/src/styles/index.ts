@@ -4,13 +4,8 @@
  */
 
 // Export design tokens
-import {
-  Colors,
-  Typography as TypographyTokens,
-  Spacing,
-  BorderRadius,
-  Shadow,
-} from "./tokens";
+import { Colors, Typography as TypographyTokens, Spacing, BorderRadius, Shadow } from "./tokens";
+import type { ViewStyle } from "react-native";
 
 export { Colors as colors, Spacing as spacing, BorderRadius as borderRadius, Shadow as shadow };
 export const Typography = TypographyTokens;
@@ -53,10 +48,10 @@ export {
 // Common style utilities
 export const styleUtils = {
   // Helper to combine styles safely
-  combine: (...styles: unknown[]) => {
+  combine: (...styles: Array<Record<string, unknown> | null | undefined | false>) => {
     return styles
-      .filter(Boolean)
-      .reduce((acc, style) => ({ ...acc, ...style }), {});
+      .filter((style): style is Record<string, unknown> => Boolean(style))
+      .reduce<Record<string, unknown>>((acc, style) => ({ ...acc, ...style }), {}) as ViewStyle;
   },
 
   // Helper to create conditional styles

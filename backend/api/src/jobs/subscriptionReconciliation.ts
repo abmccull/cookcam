@@ -5,10 +5,10 @@ import { getEnv } from '../config/env';
 
 /**
  * Subscription Reconciliation Job
- * 
+ *
  * Purpose: Periodically sync subscription state between local DB and Stripe/IAP
  * to catch drift, expired subscriptions, and billing issues.
- * 
+ *
  * Features:
  * - Checks all active subscriptions against source of truth (Stripe/Apple/Google)
  * - Expires subscriptions past their period_end
@@ -191,7 +191,7 @@ export class SubscriptionReconciliationService {
           }
 
           const stripeSub = await this.stripe.subscriptions.retrieve(stripeSubId);
-          
+
           // Type assertion for current_period_end which exists at runtime but may not be in type definitions
           const stripeCurrentPeriodEnd = (stripeSub as any).current_period_end as number;
 
@@ -569,4 +569,3 @@ export async function runReconciliationJob(): Promise<void> {
     throw error;
   }
 }
-

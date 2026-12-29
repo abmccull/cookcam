@@ -1,30 +1,15 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  SafeAreaView,
-  Alert,
-  ActivityIndicator} from "react-native";
-import {
-  Crown,
-  Star,
-  TrendingUp,
-  DollarSign,
-  Shield,
-  Zap} from "lucide-react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView, Alert, ActivityIndicator } from "react-native";
+import { Crown, Star, TrendingUp, DollarSign, Shield, Zap } from "lucide-react-native";
 import { useSubscription } from "../context/SubscriptionContext";
 import { useAuth } from "../context/AuthContext";
-import {
-  SubscriptionProduct,
-  _SubscriptionStatus} from "../services/subscriptionService";
+import { SubscriptionProduct } from "../services/subscriptionService";
 import SubscriptionService from "../services/subscriptionService";
 import logger from "../utils/logger";
+import type { AppNavigation } from "../types/navigation";
 
 interface SubscriptionScreenProps {
-  navigation: unknown;
+  navigation: AppNavigation;
 }
 
 const SubscriptionScreen: React.FC<SubscriptionScreenProps> = ({
@@ -73,7 +58,7 @@ const SubscriptionScreen: React.FC<SubscriptionScreenProps> = ({
     } catch (error: unknown) {
       logger.error("Purchase failed:", error);
 
-      if (error.message?.includes("cancelled")) {
+      if (error instanceof Error && error.message?.includes("cancelled")) {
         // User cancelled, no need to show error
         return;
       }

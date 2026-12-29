@@ -1,19 +1,11 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  Alert} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert } from "react-native";
 import FeatureGate, {
   PremiumRecipesGate,
   CreatorToolsGate,
   UsageLimit} from "../components/FeatureGate";
 import { AnalyticsDashboard } from "../components/AnalyticsDashboard";
-import {
-  useSubscription,
-  useFeatureGate} from "../context/SubscriptionContext";
+import { useSubscription, useFeatureGate } from "../context/SubscriptionContext";
 import { useAnalytics, useScreenTracking } from "../services/analyticsService";
 import { useAuth } from "../context/AuthContext";
 

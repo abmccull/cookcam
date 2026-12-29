@@ -1,5 +1,9 @@
 // Integration Tests - Critical User Journeys
-import { createMockSupabaseClient, createMockRequest, createMockResponse } from '../utils/testHelpers';
+import {
+  createMockSupabaseClient,
+  createMockRequest,
+  createMockResponse,
+} from '../utils/testHelpers';
 import { mockUsers, mockRecipes } from '../utils/mockData';
 
 describe('User Journey Integration Tests', () => {
@@ -20,53 +24,65 @@ describe('User Journey Integration Tests', () => {
       const registrationFlow = async (email: string, password: string, name: string) => {
         // Mock user registration
         mockSupabase.from().select().eq().single.mockResolvedValue({ data: null }); // User doesn't exist
-        mockSupabase.from().insert().select().single.mockResolvedValue({
-          data: {
-            id: 'new-user-123',
-            email,
-            name,
-            subscription_tier: 'free',
-            total_xp: 0,
-            level: 1
-          }
-        });
+        mockSupabase
+          .from()
+          .insert()
+          .select()
+          .single.mockResolvedValue({
+            data: {
+              id: 'new-user-123',
+              email,
+              name,
+              subscription_tier: 'free',
+              total_xp: 0,
+              level: 1,
+            },
+          });
 
         return {
           success: true,
-          user: { id: 'new-user-123', email, name }
+          user: { id: 'new-user-123', email, name },
         };
       };
 
       // Mock recipe generation flow
       const generateFirstRecipe = async (userId: string, ingredients: string[]) => {
-        mockSupabase.from().insert().select().single.mockResolvedValue({
-          data: {
-            id: 'recipe-123',
-            title: 'Generated Recipe',
-            ingredients,
-            created_by: userId,
-            difficulty: 'easy'
-          }
-        });
+        mockSupabase
+          .from()
+          .insert()
+          .select()
+          .single.mockResolvedValue({
+            data: {
+              id: 'recipe-123',
+              title: 'Generated Recipe',
+              ingredients,
+              created_by: userId,
+              difficulty: 'easy',
+            },
+          });
 
         return {
           success: true,
-          recipe: { id: 'recipe-123', title: 'Generated Recipe' }
+          recipe: { id: 'recipe-123', title: 'Generated Recipe' },
         };
       };
 
       // Mock XP reward flow
       const awardFirstRecipeXP = async (userId: string) => {
-        mockSupabase.from().select().eq().single.mockResolvedValue({
-          data: { total_xp: 0, level: 1 }
-        });
+        mockSupabase
+          .from()
+          .select()
+          .eq()
+          .single.mockResolvedValue({
+            data: { total_xp: 0, level: 1 },
+          });
         mockSupabase.from().update().eq.mockResolvedValue({ data: {} });
 
         return {
           success: true,
           xpAwarded: 50,
           newLevel: 1,
-          leveledUp: false
+          leveledUp: false,
         };
       };
 
@@ -90,25 +106,29 @@ describe('User Journey Integration Tests', () => {
       // Mock preference setting
       const setPreferences = async (preferences: any) => {
         mockSupabase.from().upsert.mockResolvedValue({
-          data: { user_id: userId, ...preferences }
+          data: { user_id: userId, ...preferences },
         });
         return { success: true };
       };
 
       // Mock recipe recommendations
       const getRecommendations = async () => {
-        mockSupabase.from().select().eq().limit.mockResolvedValue({
-          data: [
-            { id: 'rec1', title: 'Vegetarian Pasta', cuisine_type: 'italian' },
-            { id: 'rec2', title: 'Chicken Salad', cuisine_type: 'healthy' }
-          ]
-        });
+        mockSupabase
+          .from()
+          .select()
+          .eq()
+          .limit.mockResolvedValue({
+            data: [
+              { id: 'rec1', title: 'Vegetarian Pasta', cuisine_type: 'italian' },
+              { id: 'rec2', title: 'Chicken Salad', cuisine_type: 'healthy' },
+            ],
+          });
         return { success: true, recommendations: 2 };
       };
 
       const prefResult = await setPreferences({
         dietary_restrictions: ['vegetarian'],
-        cuisine_preferences: ['italian', 'healthy']
+        cuisine_preferences: ['italian', 'healthy'],
       });
       expect(prefResult.success).toBe(true);
 
@@ -124,36 +144,47 @@ describe('User Journey Integration Tests', () => {
 
       // Mock subscription creation
       const createSubscription = async (priceId: string) => {
-        mockSupabase.from().insert().select().single.mockResolvedValue({
-          data: {
-            id: 'sub-123',
-            user_id: userId,
-            tier: 'premium',
-            status: 'active'
-          }
-        });
+        mockSupabase
+          .from()
+          .insert()
+          .select()
+          .single.mockResolvedValue({
+            data: {
+              id: 'sub-123',
+              user_id: userId,
+              tier: 'premium',
+              status: 'active',
+            },
+          });
 
         // Update user tier
-        mockSupabase.from().update().eq.mockResolvedValue({
-          data: { subscription_tier: 'premium' }
-        });
+        mockSupabase
+          .from()
+          .update()
+          .eq.mockResolvedValue({
+            data: { subscription_tier: 'premium' },
+          });
 
         return { success: true, subscription: { tier: 'premium' } };
       };
 
       // Mock premium features access
       const accessPremiumFeatures = async () => {
-        mockSupabase.from().select().eq().single.mockResolvedValue({
-          data: { subscription_tier: 'premium' }
-        });
+        mockSupabase
+          .from()
+          .select()
+          .eq()
+          .single.mockResolvedValue({
+            data: { subscription_tier: 'premium' },
+          });
 
         return {
           success: true,
           features: {
             unlimitedRecipes: true,
             advancedNutrition: true,
-            prioritySupport: true
-          }
+            prioritySupport: true,
+          },
         };
       };
 
@@ -171,14 +202,20 @@ describe('User Journey Integration Tests', () => {
 
       // Mock subscription cancellation
       const cancelSubscription = async (reason: string) => {
-        mockSupabase.from().update().eq.mockResolvedValue({
-          data: { status: 'canceled', cancel_reason: reason }
-        });
+        mockSupabase
+          .from()
+          .update()
+          .eq.mockResolvedValue({
+            data: { status: 'canceled', cancel_reason: reason },
+          });
 
         // Downgrade user to free
-        mockSupabase.from().update().eq.mockResolvedValue({
-          data: { subscription_tier: 'free' }
-        });
+        mockSupabase
+          .from()
+          .update()
+          .eq.mockResolvedValue({
+            data: { subscription_tier: 'free' },
+          });
 
         return { success: true, message: 'Subscription canceled' };
       };
@@ -190,8 +227,8 @@ describe('User Journey Integration Tests', () => {
           features: {
             unlimitedRecipes: false,
             advancedNutrition: false,
-            prioritySupport: false
-          }
+            prioritySupport: false,
+          },
         };
       };
 
@@ -217,11 +254,11 @@ describe('User Journey Integration Tests', () => {
           prep_time: 15,
           cook_time: 20,
           difficulty: 'medium',
-          created_by: userId
+          created_by: userId,
         };
 
         mockSupabase.from().insert().select().single.mockResolvedValue({
-          data: recipe
+          data: recipe,
         });
 
         return { success: true, recipe };
@@ -229,34 +266,49 @@ describe('User Journey Integration Tests', () => {
 
       // Mock recipe rating and feedback
       const rateRecipe = async (recipeId: string, rating: number, feedback: string) => {
-        mockSupabase.from().insert().select().single.mockResolvedValue({
-          data: { recipe_id: recipeId, user_id: userId, rating, feedback }
-        });
+        mockSupabase
+          .from()
+          .insert()
+          .select()
+          .single.mockResolvedValue({
+            data: { recipe_id: recipeId, user_id: userId, rating, feedback },
+          });
 
         return { success: true, rating };
       };
 
       // Mock recipe completion tracking
       const markRecipeCompleted = async (recipeId: string) => {
-        mockSupabase.from().insert().select().single.mockResolvedValue({
-          data: { user_id: userId, recipe_id: recipeId, completed_at: new Date() }
-        });
+        mockSupabase
+          .from()
+          .insert()
+          .select()
+          .single.mockResolvedValue({
+            data: { user_id: userId, recipe_id: recipeId, completed_at: new Date() },
+          });
 
         // Award completion XP
-        mockSupabase.from().select().eq().single.mockResolvedValue({
-          data: { total_xp: 100, level: 2 }
-        });
-        mockSupabase.from().update().eq.mockResolvedValue({
-          data: { total_xp: 150, level: 2 }
-        });
+        mockSupabase
+          .from()
+          .select()
+          .eq()
+          .single.mockResolvedValue({
+            data: { total_xp: 100, level: 2 },
+          });
+        mockSupabase
+          .from()
+          .update()
+          .eq.mockResolvedValue({
+            data: { total_xp: 150, level: 2 },
+          });
 
         return { success: true, xpAwarded: 50 };
       };
 
-      const recipe = await generateRecipe(
-        ['pasta', 'tomatoes', 'garlic'], 
-        { difficulty: 'medium', cuisine: 'italian' }
-      );
+      const recipe = await generateRecipe(['pasta', 'tomatoes', 'garlic'], {
+        difficulty: 'medium',
+        cuisine: 'italian',
+      });
       expect(recipe.success).toBe(true);
       expect(recipe.recipe.title).toBe('AI Generated Pasta');
 
@@ -275,18 +327,25 @@ describe('User Journey Integration Tests', () => {
 
       // Mock recipe sharing
       const shareRecipe = async (platform: string) => {
-        mockSupabase.from().insert().select().single.mockResolvedValue({
-          data: { recipe_id: recipeId, user_id: userId, platform, shared_at: new Date() }
-        });
+        mockSupabase
+          .from()
+          .insert()
+          .select()
+          .single.mockResolvedValue({
+            data: { recipe_id: recipeId, user_id: userId, platform, shared_at: new Date() },
+          });
 
         return { success: true, shareUrl: `https://cookcam.app/recipe/${recipeId}` };
       };
 
       // Mock social engagement tracking
       const trackEngagement = async (action: string) => {
-        mockSupabase.from().insert().mockResolvedValue({
-          data: { recipe_id: recipeId, action, count: 1 }
-        });
+        mockSupabase
+          .from()
+          .insert()
+          .mockResolvedValue({
+            data: { recipe_id: recipeId, action, count: 1 },
+          });
 
         return { success: true, action };
       };
@@ -313,7 +372,7 @@ describe('User Journey Integration Tests', () => {
 
         for (const activity of activities) {
           totalXP += activity.xp;
-          
+
           // Calculate level
           const newLevel = Math.floor(Math.sqrt(totalXP / 50)) + 1;
           const leveledUp = newLevel > level;
@@ -328,9 +387,13 @@ describe('User Journey Integration Tests', () => {
           }
         }
 
-        mockSupabase.from().select().eq().single.mockResolvedValue({
-          data: { total_xp: totalXP, level }
-        });
+        mockSupabase
+          .from()
+          .select()
+          .eq()
+          .single.mockResolvedValue({
+            data: { total_xp: totalXP, level },
+          });
 
         return { success: true, totalXP, level, badges: unlockedBadges };
       };
@@ -341,11 +404,11 @@ describe('User Journey Integration Tests', () => {
           { id: 'user1', total_xp: 1000 },
           { id: 'user2', total_xp: 800 },
           { id: userId, total_xp: userXP },
-          { id: 'user3', total_xp: 400 }
+          { id: 'user3', total_xp: 400 },
         ].sort((a, b) => b.total_xp - a.total_xp);
 
-        const rank = mockLeaderboard.findIndex(u => u.id === userId) + 1;
-        
+        const rank = mockLeaderboard.findIndex((u) => u.id === userId) + 1;
+
         return { success: true, rank, totalUsers: 4 };
       };
 
@@ -355,7 +418,7 @@ describe('User Journey Integration Tests', () => {
         { type: 'recipe_shared', xp: 20 },
         { type: 'daily_login', xp: 10 },
         { type: 'recipe_rated', xp: 15 },
-        { type: 'streak_bonus', xp: 100 }
+        { type: 'streak_bonus', xp: 100 },
       ];
 
       const progression = await accumulateXP(activities);
@@ -373,22 +436,23 @@ describe('User Journey Integration Tests', () => {
   describe('Error Handling and Recovery', () => {
     it('should handle API failures gracefully', async () => {
       // Mock database connection failure
-      mockSupabase.from().select().single.mockRejectedValue(
-        new Error('Database connection failed')
-      );
+      mockSupabase
+        .from()
+        .select()
+        .single.mockRejectedValue(new Error('Database connection failed'));
 
       // Mock database error
       mockSupabase.from().select().single.mockRejectedValue(new Error('Database error'));
-      
+
       const handleDatabaseError = async () => {
         try {
           await mockSupabase.from('users').select('*').single();
           return { success: true };
         } catch (error) {
-          return { 
-            success: false, 
+          return {
+            success: false,
             error: 'Service temporarily unavailable',
-            retryAfter: 5000
+            retryAfter: 5000,
           };
         }
       };
@@ -408,14 +472,18 @@ describe('User Journey Integration Tests', () => {
           userCreated: false,
           profileSetup: false,
           initialXP: false,
-          welcomeEmail: false
+          welcomeEmail: false,
         };
 
         try {
           // Step 1: Create user (success)
-          mockSupabase.from().insert().select().single.mockResolvedValueOnce({
-            data: { id: userId }
-          });
+          mockSupabase
+            .from()
+            .insert()
+            .select()
+            .single.mockResolvedValueOnce({
+              data: { id: userId },
+            });
           results.userCreated = true;
 
           // Step 2: Setup profile (success)
@@ -424,9 +492,10 @@ describe('User Journey Integration Tests', () => {
 
           // Step 3: Award initial XP (failure but handled)
           try {
-            mockSupabase.from().update().eq.mockRejectedValueOnce(
-              new Error('XP service unavailable')
-            );
+            mockSupabase
+              .from()
+              .update()
+              .eq.mockRejectedValueOnce(new Error('XP service unavailable'));
             // This would normally fail, but we handle it gracefully
           } catch {
             results.initialXP = false;
@@ -436,16 +505,15 @@ describe('User Journey Integration Tests', () => {
           results.welcomeEmail = true;
 
           return {
-            success: true,  // Overall success despite partial failure
+            success: true, // Overall success despite partial failure
             results,
-            warnings: ['XP service temporarily unavailable']
+            warnings: ['XP service temporarily unavailable'],
           };
-
         } catch (error) {
           return {
             success: false,
             results,
-            error: (error as Error).message
+            error: (error as Error).message,
           };
         }
       };
@@ -466,29 +534,38 @@ describe('User Journey Integration Tests', () => {
         // Simulate various operations happening simultaneously
         const operations = [
           // User lookup
-          mockSupabase.from().select().eq().single.mockResolvedValue({
-            data: { id: userId, total_xp: Math.random() * 1000 }
-          }),
+          mockSupabase
+            .from()
+            .select()
+            .eq()
+            .single.mockResolvedValue({
+              data: { id: userId, total_xp: Math.random() * 1000 },
+            }),
           // Recipe generation
-          mockSupabase.from().insert().select().single.mockResolvedValue({
-            data: { id: `recipe-${userId}`, created_by: userId }
-          }),
+          mockSupabase
+            .from()
+            .insert()
+            .select()
+            .single.mockResolvedValue({
+              data: { id: `recipe-${userId}`, created_by: userId },
+            }),
           // XP update
-          mockSupabase.from().update().eq.mockResolvedValue({
-            data: { total_xp: Math.random() * 1000 }
-          })
+          mockSupabase
+            .from()
+            .update()
+            .eq.mockResolvedValue({
+              data: { total_xp: Math.random() * 1000 },
+            }),
         ];
 
         await Promise.all(operations);
         return { success: true, userId };
       };
 
-      const results = await Promise.all(
-        concurrentUsers.map(userId => simulateLoad(userId))
-      );
+      const results = await Promise.all(concurrentUsers.map((userId) => simulateLoad(userId)));
 
       expect(results).toHaveLength(10);
-      expect(results.every(r => r.success)).toBe(true);
+      expect(results.every((r) => r.success)).toBe(true);
     });
 
     it('should handle rate limiting scenarios', async () => {
@@ -497,7 +574,7 @@ describe('User Journey Integration Tests', () => {
           return {
             success: false,
             error: 'Rate limit exceeded',
-            retryAfter: 60000 // 1 minute
+            retryAfter: 60000, // 1 minute
           };
         }
 

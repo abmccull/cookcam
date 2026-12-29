@@ -1,12 +1,5 @@
 import React, { useState, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Animated,
-  Modal,
-} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Modal } from "react-native";
 import { Gift, Star } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { useGamification } from "../context/GamificationContext";

@@ -1,13 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  ActivityIndicator,
-  Animated,
-} from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Animated } from "react-native";
 import { AlertTriangle, CreditCard, Gift, X } from "lucide-react-native";
 import SubscriptionLifecycleService, {
   SubscriptionState,

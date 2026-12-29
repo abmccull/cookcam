@@ -1,35 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  SafeAreaView,
-  Dimensions,
-  Alert,
-  Modal,
-  Animated} from "react-native";
-import {
-  _ArrowLeft,
-  Play,
-  Pause,
-  _SkipForward,
-  _SkipBack,
-  CheckCircle,
-  _Clock,
-  Volume2,
-  VolumeX,
-  ChevronLeft,
-  ChevronRight,
-  X,
-  Star,
-  Trophy} from "lucide-react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView, Dimensions, Alert, Modal, Animated } from "react-native";
+import { Play, Pause, CheckCircle, Volume2, VolumeX, ChevronLeft, ChevronRight, X, Star, Trophy } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import RecipeRatingModal from "../components/RecipeRatingModal";
 import logger from "../utils/logger";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAuth } from "../context/AuthContext";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
+import type { AppNavigation, AppRoute } from "../types/navigation";
 
 interface CookingStep {
   id: number;
@@ -42,8 +20,16 @@ interface CookingStep {
 }
 
 interface CookModeScreenProps {
-  navigation: unknown;
-  route: unknown;
+  navigation: AppNavigation;
+  route: AppRoute<{
+    recipe?: {
+      id?: string;
+      title?: string;
+      instructions?: unknown[];
+      ingredients?: Array<string | { amount?: string; unit?: string; name?: string }>;
+      isGenerated?: boolean;
+    };
+  }>;
 }
 
 const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get("window");
@@ -332,14 +318,27 @@ const CookModeScreen: React.FC<CookModeScreenProps> = ({
       ];
     }
 
-    return recipeInstructions.map((instruction, index) => ({
-      id: instruction.step || index + 1,
-      instruction: instruction.instruction || instruction,
-      duration: instruction.time ? instruction.time * 60 : 300, // Convert minutes to seconds, default 5 min
-      completed: false,
-      tips: instruction.tips,
-      temperature: instruction.temperature,
-      time: instruction.time}));
+    return recipeInstructions.map((instruction, index) => {
+      const step =
+        typeof instruction === "string"
+          ? { instruction }
+          : (instruction as {
+              step?: number;
+              instruction?: string;
+              time?: number;
+              tips?: string;
+              temperature?: string;
+            });
+      return {
+        id: step.step || index + 1,
+        instruction: step.instruction || String(instruction),
+        duration: step.time ? step.time * 60 : 300, // Convert minutes to seconds, default 5 min
+        completed: false,
+        tips: step.tips,
+        temperature: step.temperature,
+        time: step.time,
+      };
+    });
   };
 
   const [steps, setSteps] = useState<CookingStep[]>(() => {
@@ -486,7 +485,7 @@ const CookModeScreen: React.FC<CookModeScreenProps> = ({
     setShowRatingModal(true);
   };
 
-  const handleRatingSubmit = async (ratingData: unknown) => {
+  const handleRatingSubmit = async (ratingData: { review?: string }) => {
     setShowRatingModal(false);
 
     // Award XP for rating
@@ -922,14 +921,14 @@ const CookModeScreen: React.FC<CookModeScreenProps> = ({
             style={styles.fullModalBody}
             contentContainerStyle={styles.modalContent}
           >
-            {recipe?.ingredients?.map((ingredient: unknown, index: number) => (
+            {recipe?.ingredients?.map((ingredient: string | { amount?: string; unit?: string; name?: string }, index: number) => (
               <View key={index} style={styles.ingredientItem}>
                 <View style={styles.ingredientBullet} />
                 <Text style={styles.ingredientText}>
                   {typeof ingredient === "string"
                     ? ingredient
                     : `${ingredient.amount || ""} ${ingredient.unit || ""} ${
-                        ingredient.name || ingredient
+                        ingredient.name || ""
                       }`.trim()}
                 </Text>
               </View>

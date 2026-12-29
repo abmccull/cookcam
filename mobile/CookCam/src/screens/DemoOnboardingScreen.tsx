@@ -1,21 +1,15 @@
 import React, { useState, useRef } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  Alert} from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity, SafeAreaView, Alert } from "react-native";
 import { CameraView, Camera } from "expo-camera";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-// import {RootStackParamList} from '../App';
+import { RootStackParamList } from "../App";
 import { Scan, X } from "lucide-react-native";
 import { useTempData } from "../context/TempDataContext";
 import logger from "../utils/logger";
 import { analyticsService } from "../services/analyticsService";
 
 interface DemoOnboardingScreenProps {
-  navigation: NativeStackNavigationProp<unknown>;
+  navigation: NativeStackNavigationProp<RootStackParamList>;
 }
 
 const DemoOnboardingScreen: React.FC<DemoOnboardingScreenProps> = ({
@@ -124,7 +118,7 @@ const DemoOnboardingScreen: React.FC<DemoOnboardingScreenProps> = ({
       });
 
       // Navigate to recipe carousel
-      navigation.navigate("RecipeCarousel");
+      navigation.navigate("RecipeCarousel", {});
     } catch (error) {
       logger.error("Scan error:", error);
       analyticsService.track('demo_scan_failed', {
@@ -171,7 +165,7 @@ const DemoOnboardingScreen: React.FC<DemoOnboardingScreenProps> = ({
     });
 
     // Navigate to recipe carousel
-    navigation.navigate("RecipeCarousel");
+    navigation.navigate("RecipeCarousel", {});
   };
 
   const handleSkip = () => {

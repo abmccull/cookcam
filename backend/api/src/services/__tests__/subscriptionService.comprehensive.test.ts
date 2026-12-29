@@ -90,10 +90,7 @@ class SubscriptionService {
       if (error) throw error;
 
       // Update user tier to free
-      await mockSupabaseClient
-        .from('users')
-        .update({ subscription_tier: 'free' })
-        .eq('id', userId);
+      await mockSupabaseClient.from('users').update({ subscription_tier: 'free' }).eq('id', userId);
 
       return { success: true, data };
     } catch (error) {
@@ -125,7 +122,7 @@ class SubscriptionService {
   private async handleSubscriptionCreated(eventData: any) {
     const subscription = eventData.object;
     const customerId = subscription.customer;
-    
+
     // Find user by Stripe customer ID
     const { data: user } = await mockSupabaseClient
       .from('users')
@@ -164,10 +161,10 @@ class SubscriptionService {
 
   private getTierFromPrice(priceId: string): string {
     const tierMap: { [key: string]: string } = {
-      'price_premium_monthly': 'premium',
-      'price_premium_yearly': 'premium',
-      'price_creator_monthly': 'creator',
-      'price_creator_yearly': 'creator',
+      price_premium_monthly: 'premium',
+      price_premium_yearly: 'premium',
+      price_creator_monthly: 'creator',
+      price_creator_yearly: 'creator',
     };
     return tierMap[priceId] || 'free';
   }
@@ -184,15 +181,19 @@ describe('SubscriptionService - Comprehensive', () => {
   describe('createSubscription', () => {
     it('should create a new subscription successfully', async () => {
       const mockQueryBuilder = mockSupabaseClient.from('subscriptions');
-      mockQueryBuilder.insert().select().single().mockResolvedValue({
-        data: {
-          id: 'sub-123',
-          user_id: mockUsers.free.id,
-          tier: 'premium',
-          status: 'active',
-        },
-        error: null,
-      });
+      mockQueryBuilder
+        .insert()
+        .select()
+        .single()
+        .mockResolvedValue({
+          data: {
+            id: 'sub-123',
+            user_id: mockUsers.free.id,
+            tier: 'premium',
+            status: 'active',
+          },
+          error: null,
+        });
 
       const result = await service.createSubscription(
         mockUsers.free.id,
@@ -207,15 +208,16 @@ describe('SubscriptionService - Comprehensive', () => {
 
     it('should handle database errors', async () => {
       const mockQueryBuilder = mockSupabaseClient.from('subscriptions');
-      mockQueryBuilder.insert().select().single().mockResolvedValue({
-        data: null,
-        error: { message: 'Database connection failed' },
-      });
+      mockQueryBuilder
+        .insert()
+        .select()
+        .single()
+        .mockResolvedValue({
+          data: null,
+          error: { message: 'Database connection failed' },
+        });
 
-      const result = await service.createSubscription(
-        mockUsers.free.id,
-        'premium'
-      );
+      const result = await service.createSubscription(mockUsers.free.id, 'premium');
 
       expect(result.success).toBe(false);
       expect(result.error).toContain('Database connection failed');
@@ -239,10 +241,15 @@ describe('SubscriptionService - Comprehensive', () => {
 
     it('should handle user with no subscription', async () => {
       const mockQueryBuilder = mockSupabaseClient.from('subscriptions');
-      mockQueryBuilder.select().eq().eq().single().mockResolvedValue({
-        data: null,
-        error: { message: 'No rows found' },
-      });
+      mockQueryBuilder
+        .select()
+        .eq()
+        .eq()
+        .single()
+        .mockResolvedValue({
+          data: null,
+          error: { message: 'No rows found' },
+        });
 
       const result = await service.getUserSubscription('user-no-sub');
 
@@ -254,13 +261,18 @@ describe('SubscriptionService - Comprehensive', () => {
   describe('updateSubscriptionStatus', () => {
     it('should update subscription status', async () => {
       const mockQueryBuilder = mockSupabaseClient.from('subscriptions');
-      mockQueryBuilder.update().eq().select().single().mockResolvedValue({
-        data: {
-          ...mockSubscriptions.active,
-          status: 'past_due',
-        },
-        error: null,
-      });
+      mockQueryBuilder
+        .update()
+        .eq()
+        .select()
+        .single()
+        .mockResolvedValue({
+          data: {
+            ...mockSubscriptions.active,
+            status: 'past_due',
+          },
+          error: null,
+        });
 
       const result = await service.updateSubscriptionStatus('sub-123', 'past_due');
 
@@ -280,14 +292,19 @@ describe('SubscriptionService - Comprehensive', () => {
 
       // Mock updating the subscription
       const mockUpdateBuilder = mockSupabaseClient.from('subscriptions');
-      mockUpdateBuilder.update().eq().select().single().mockResolvedValue({
-        data: {
-          ...mockSubscriptions.active,
-          status: 'canceled',
-          canceled_at: new Date().toISOString(),
-        },
-        error: null,
-      });
+      mockUpdateBuilder
+        .update()
+        .eq()
+        .select()
+        .single()
+        .mockResolvedValue({
+          data: {
+            ...mockSubscriptions.active,
+            status: 'canceled',
+            canceled_at: new Date().toISOString(),
+          },
+          error: null,
+        });
 
       // Mock updating user tier
       const mockUserBuilder = mockSupabaseClient.from('users');
@@ -307,10 +324,15 @@ describe('SubscriptionService - Comprehensive', () => {
 
     it('should handle cancellation of non-existent subscription', async () => {
       const mockQueryBuilder = mockSupabaseClient.from('subscriptions');
-      mockQueryBuilder.select().eq().eq().single().mockResolvedValue({
-        data: null,
-        error: { message: 'No rows found' },
-      });
+      mockQueryBuilder
+        .select()
+        .eq()
+        .eq()
+        .single()
+        .mockResolvedValue({
+          data: null,
+          error: { message: 'No rows found' },
+        });
 
       const result = await service.cancelSubscription('user-no-sub');
 
@@ -327,33 +349,43 @@ describe('SubscriptionService - Comprehensive', () => {
           customer: 'cus_customer_123',
           status: 'active',
           items: {
-            data: [{
-              price: {
-                id: 'price_premium_monthly',
+            data: [
+              {
+                price: {
+                  id: 'price_premium_monthly',
+                },
               },
-            }],
+            ],
           },
         },
       };
 
       // Mock user lookup
       const mockUserBuilder = mockSupabaseClient.from('users');
-      mockUserBuilder.select().eq().single().mockResolvedValue({
-        data: { id: mockUsers.premium.id },
-        error: null,
-      });
+      mockUserBuilder
+        .select()
+        .eq()
+        .single()
+        .mockResolvedValue({
+          data: { id: mockUsers.premium.id },
+          error: null,
+        });
 
       // Mock subscription creation
       const mockSubBuilder = mockSupabaseClient.from('subscriptions');
-      mockSubBuilder.insert().select().single().mockResolvedValue({
-        data: {
-          id: 'sub-new-123',
-          user_id: mockUsers.premium.id,
-          tier: 'premium',
-          status: 'active',
-        },
-        error: null,
-      });
+      mockSubBuilder
+        .insert()
+        .select()
+        .single()
+        .mockResolvedValue({
+          data: {
+            id: 'sub-new-123',
+            user_id: mockUsers.premium.id,
+            tier: 'premium',
+            status: 'active',
+          },
+          error: null,
+        });
 
       const result = await service.processWebhook('customer.subscription.created', webhookData);
 
@@ -370,13 +402,18 @@ describe('SubscriptionService - Comprehensive', () => {
       };
 
       const mockQueryBuilder = mockSupabaseClient.from('subscriptions');
-      mockQueryBuilder.update().eq().select().single().mockResolvedValue({
-        data: {
-          id: 'sub_canceled_123',
-          status: 'canceled',
-        },
-        error: null,
-      });
+      mockQueryBuilder
+        .update()
+        .eq()
+        .select()
+        .single()
+        .mockResolvedValue({
+          data: {
+            id: 'sub_canceled_123',
+            status: 'canceled',
+          },
+          error: null,
+        });
 
       const result = await service.processWebhook('customer.subscription.deleted', webhookData);
 
@@ -399,10 +436,14 @@ describe('SubscriptionService - Comprehensive', () => {
       };
 
       const mockUserBuilder = mockSupabaseClient.from('users');
-      mockUserBuilder.select().eq().single().mockResolvedValue({
-        data: null,
-        error: { message: 'User not found' },
-      });
+      mockUserBuilder
+        .select()
+        .eq()
+        .single()
+        .mockResolvedValue({
+          data: null,
+          error: { message: 'User not found' },
+        });
 
       const result = await service.processWebhook('customer.subscription.created', webhookData);
 
@@ -426,15 +467,19 @@ describe('SubscriptionService - Comprehensive', () => {
     it('should handle full subscription lifecycle', async () => {
       // Create subscription
       const mockCreateBuilder = mockSupabaseClient.from('subscriptions');
-      mockCreateBuilder.insert().select().single().mockResolvedValue({
-        data: {
-          id: 'sub-lifecycle-123',
-          user_id: mockUsers.free.id,
-          tier: 'premium',
-          status: 'active',
-        },
-        error: null,
-      });
+      mockCreateBuilder
+        .insert()
+        .select()
+        .single()
+        .mockResolvedValue({
+          data: {
+            id: 'sub-lifecycle-123',
+            user_id: mockUsers.free.id,
+            tier: 'premium',
+            status: 'active',
+          },
+          error: null,
+        });
 
       const createResult = await service.createSubscription(
         mockUsers.free.id,
@@ -446,13 +491,18 @@ describe('SubscriptionService - Comprehensive', () => {
 
       // Update subscription status
       const mockUpdateBuilder = mockSupabaseClient.from('subscriptions');
-      mockUpdateBuilder.update().eq().select().single().mockResolvedValue({
-        data: {
-          id: 'sub-lifecycle-123',
-          status: 'past_due',
-        },
-        error: null,
-      });
+      mockUpdateBuilder
+        .update()
+        .eq()
+        .select()
+        .single()
+        .mockResolvedValue({
+          data: {
+            id: 'sub-lifecycle-123',
+            status: 'past_due',
+          },
+          error: null,
+        });
 
       const updateResult = await service.updateSubscriptionStatus('sub-lifecycle-123', 'past_due');
 
@@ -461,23 +511,33 @@ describe('SubscriptionService - Comprehensive', () => {
 
       // Cancel subscription
       const mockFindBuilder = mockSupabaseClient.from('subscriptions');
-      mockFindBuilder.select().eq().eq().single().mockResolvedValue({
-        data: {
-          id: 'sub-lifecycle-123',
-          user_id: mockUsers.free.id,
-          status: 'past_due',
-        },
-        error: null,
-      });
+      mockFindBuilder
+        .select()
+        .eq()
+        .eq()
+        .single()
+        .mockResolvedValue({
+          data: {
+            id: 'sub-lifecycle-123',
+            user_id: mockUsers.free.id,
+            status: 'past_due',
+          },
+          error: null,
+        });
 
       const mockCancelBuilder = mockSupabaseClient.from('subscriptions');
-      mockCancelBuilder.update().eq().select().single().mockResolvedValue({
-        data: {
-          id: 'sub-lifecycle-123',
-          status: 'canceled',
-        },
-        error: null,
-      });
+      mockCancelBuilder
+        .update()
+        .eq()
+        .select()
+        .single()
+        .mockResolvedValue({
+          data: {
+            id: 'sub-lifecycle-123',
+            status: 'canceled',
+          },
+          error: null,
+        });
 
       const mockUserUpdateBuilder = mockSupabaseClient.from('users');
       mockUserUpdateBuilder.update().eq().mockResolvedValue({

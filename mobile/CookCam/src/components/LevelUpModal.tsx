@@ -1,13 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  Animated,
-  TouchableOpacity,
-  Dimensions,
-} from "react-native";
+import { View, Text, StyleSheet, Modal, Animated, TouchableOpacity, Dimensions } from "react-native";
 import { Trophy, Star, Gift, ChevronRight } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 

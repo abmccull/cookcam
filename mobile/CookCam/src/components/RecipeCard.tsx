@@ -1,12 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import {
-  Heart,
-  Clock,
-  Flame,
-  MessageCircle,
-  Share2,
-} from "lucide-react-native";
+import { Heart, Clock, Flame, MessageCircle, Share2 } from "lucide-react-native";
 import { scale, verticalScale, moderateScale } from "../utils/responsive";
 import { tokens, mixins, styleUtils } from "../styles";
 import ChefBadge from "./ChefBadge";

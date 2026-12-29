@@ -7,15 +7,9 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Animated, Alert } from "react-native";
 import * as Haptics from "expo-haptics";
 import { useAuth } from "../context/AuthContext";
-import {
-  PreferencesState,
-  ServingOption,
-  _Appliance} from "../types/preferences";
-import {
-  SERVING_OPTIONS,
-  DEFAULT_APPLIANCES,
-  QUIZ_STEPS,
-  DEFAULT_PREFERENCES} from "../data/preferencesData";
+import { PreferencesState, ServingOption } from "../types/preferences";
+import { SERVING_OPTIONS, DEFAULT_APPLIANCES, QUIZ_STEPS, DEFAULT_PREFERENCES } from "../data/preferencesData";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
 
 export function usePreferencesQuiz() {
   const { user } = useAuth();
@@ -64,12 +58,12 @@ export function usePreferencesQuiz() {
 
   const loadUserDefaults = useCallback(() => {
     if (user) {
-      const defaultServing = (user as unknown).default_serving_size || 2;
+      const defaultServing = (user as { default_serving_size?: number }).default_serving_size || 2;
       const defaultOption =
         SERVING_OPTIONS.find((opt) => opt.value === defaultServing) ||
         SERVING_OPTIONS[1];
 
-      const userAppliances = (user as unknown).kitchen_appliances;
+      const userAppliances = (user as { kitchen_appliances?: string[] }).kitchen_appliances;
       const updatedAppliances =
         userAppliances && Array.isArray(userAppliances)
           ? DEFAULT_APPLIANCES.map((appliance) => ({
@@ -80,8 +74,8 @@ export function usePreferencesQuiz() {
       setState((prev) => ({
         ...prev,
         selectedServing: defaultOption,
-        mealPrepEnabled: (user as unknown).meal_prep_enabled || false,
-        mealPrepPortions: (user as unknown).default_meal_prep_count || 4,
+        mealPrepEnabled: (user as { meal_prep_enabled?: boolean }).meal_prep_enabled || false,
+        mealPrepPortions: (user as { default_meal_prep_count?: number }).default_meal_prep_count || 4,
         appliances: updatedAppliances}));
     }
   }, [user]);

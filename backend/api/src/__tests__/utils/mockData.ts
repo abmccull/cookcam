@@ -213,13 +213,15 @@ export const mockStripeEvents = {
         customer: 'cus_test_123',
         status: 'active',
         items: {
-          data: [{
-            price: {
-              id: 'price_premium_monthly',
-              unit_amount: 999,
-              currency: 'usd',
+          data: [
+            {
+              price: {
+                id: 'price_premium_monthly',
+                unit_amount: 999,
+                currency: 'usd',
+              },
             },
-          }],
+          ],
         },
         current_period_start: Math.floor(Date.now() / 1000),
         current_period_end: Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60,
@@ -268,9 +270,9 @@ export const mockUSDAFoodData = {
         dataType: 'Foundation',
         foodNutrients: [
           { nutrientId: 1008, value: 220 }, // Calories
-          { nutrientId: 1003, value: 8 },   // Protein
-          { nutrientId: 1005, value: 44 },  // Carbs
-          { nutrientId: 1004, value: 1 },   // Fat
+          { nutrientId: 1003, value: 8 }, // Protein
+          { nutrientId: 1005, value: 44 }, // Carbs
+          { nutrientId: 1004, value: 1 }, // Fat
         ],
       },
     ],

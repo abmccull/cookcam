@@ -450,6 +450,7 @@ export const analyticsService = new AnalyticsService();
 // Analytics context hook (for React components)
 import { useEffect } from "react";
 import logger from "../utils/logger";
+import { secureStorage, SECURE_KEYS } from "./secureStorage";
 
 export function useAnalytics() {
   useEffect(() => {

@@ -1,26 +1,14 @@
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  Animated,
-  Dimensions,
-  ScrollView} from "react-native";
-import {
-  Check,
-  ChevronRight,
-  ChevronLeft,
-  SkipForward,
-  Star,
-  Trophy,
-  Globe} from "lucide-react-native";
+import { View, StyleSheet, Text, TouchableOpacity, Animated, Dimensions } from "react-native";
+import { Check, ChevronRight, ChevronLeft, SkipForward, Star, Trophy, Globe } from "lucide-react-native";
 import SafeScreen from "../components/SafeScreen";
 import * as Haptics from "expo-haptics";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
+import type { AppNavigation, AppRoute } from "../types/navigation";
 
 interface PreferencesScreenProps {
-  navigation: unknown;
-  route: unknown;
+  navigation?: AppNavigation;
+  route?: AppRoute;
 }
 
 const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get("window");
@@ -28,7 +16,7 @@ const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get("window"
 const PreferencesScreen: React.FC<PreferencesScreenProps> = ({
   navigation,
   route}) => {
-  const { ingredients, imageUri } = route.params || {};
+  const { ingredients, imageUri } = route?.params || {};
   const { addXP, unlockBadge } = useGamification();
 
   const [currentStep, setCurrentStep] = useState(0);
@@ -187,7 +175,7 @@ const PreferencesScreen: React.FC<PreferencesScreenProps> = ({
       // Navigate after animation
       setTimeout(() => {
         // Correctly navigate to the deeply nested screen
-        navigation.navigate("MainTabs", {
+        navigation?.navigate("MainTabs", {
           screen: "HomeStack",
           params: {
             screen: "RecipeCards",
@@ -253,17 +241,18 @@ const PreferencesScreen: React.FC<PreferencesScreenProps> = ({
     setTimeout(() => handleNext(), 300);
   };
 
-  const isOptionSelected = (option: unknown): boolean => {
+  const isOptionSelected = (option: string | { value?: string }): boolean => {
     const step = steps[currentStep];
 
+    const optionValue = typeof option === "string" ? option : option.value;
     if (step.id === "dietary") {
-      return selectedDietary.includes(option);
+      return selectedDietary.includes(optionValue || "");
     } else if (step.id === "cuisine") {
-      return selectedCuisine.includes(option);
+      return selectedCuisine.includes(optionValue || "");
     } else if (step.id === "time") {
-      return selectedCookingTime === option.value;
+      return selectedCookingTime === optionValue;
     } else if (step.id === "difficulty") {
-      return selectedDifficulty === option.value;
+      return selectedDifficulty === optionValue;
     }
 
     return false;
@@ -320,14 +309,14 @@ const PreferencesScreen: React.FC<PreferencesScreenProps> = ({
 
     return (
       <View style={styles.singleChoiceContainer}>
-        {step.options.map((option: unknown, index: number) => (
+        {step.options.map((option: { value?: string; label?: string; subtitle?: string }, index: number) => (
           <TouchableOpacity
             key={`${step.id}-${index}-${option.value}`}
             style={[
               styles.singleOption,
               isOptionSelected(option) && styles.selectedSingleOption,
             ]}
-            onPress={() => selectSingleOption(option.value)}
+            onPress={() => selectSingleOption(option.value || "")}
           >
             <View style={styles.optionContent}>
               <Text

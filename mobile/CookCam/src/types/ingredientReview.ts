@@ -1,3 +1,5 @@
+import { Animated } from "react-native";
+import type { AppNavigation } from "../types/navigation";
 export interface Ingredient {
   id: string;
   name: string;
@@ -10,7 +12,7 @@ export interface Ingredient {
 }
 
 export interface IngredientReviewScreenProps {
-  navigation: unknown;
+  navigation: AppNavigation;
   route: {
     params: {
       imageUri: string;
@@ -45,7 +47,7 @@ export interface StatsRowProps {
 export interface IngredientCardProps {
   ingredient: Ingredient;
   index: number;
-  addAnimScale: unknown;
+  addAnimScale: Animated.Value;
   onQuantityChange: (_id: string, _action: "increase" | "decrease") => void;
   onRemove: (_id: string) => void;
 }
@@ -60,7 +62,7 @@ export interface ConfidenceBarProps {
 }
 
 export interface AddIngredientButtonProps {
-  addAnimScale: unknown;
+  addAnimScale: Animated.Value;
   onAddIngredient: () => void;
 }
 
@@ -72,7 +74,7 @@ export interface MysteryBoxModalProps {
 
 export interface IngredientListProps {
   ingredients: Ingredient[];
-  addAnimScale: unknown;
+  addAnimScale: Animated.Value;
   onQuantityChange: (_id: string, _action: "increase" | "decrease") => void;
   onRemoveIngredient: (_id: string) => void;
   onAddIngredient: () => void;

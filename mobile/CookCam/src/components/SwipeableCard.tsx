@@ -1,10 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Dimensions} from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from "react-native";
 
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -14,7 +9,7 @@ import Animated, {
   runOnJS,
   interpolate,
   Extrapolation} from "react-native-reanimated";
-import { Clock, Users, Heart,ChefHat } from "lucide-react-native";
+import { Clock, Users, Heart, ChefHat } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { Recipe } from "../utils/recipeTypes";
 import logger from "../utils/logger";

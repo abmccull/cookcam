@@ -100,10 +100,10 @@ describe('MonitoringService', () => {
 
     it('should track operation timing', async () => {
       const timer = monitoringService.startTimer('database_query');
-      
+
       // Simulate some work
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
       const duration = timer.end();
 
       expect(duration).toBeGreaterThanOrEqual(100);
@@ -154,13 +154,13 @@ describe('MonitoringService', () => {
 
     it('should calculate metric statistics', async () => {
       const values = [100, 200, 150, 300, 250];
-      
+
       for (const value of values) {
         await monitoringService.trackMetric('response_time', value);
       }
 
       const stats = monitoringService.getMetricStats('response_time');
-      
+
       expect(stats.avg).toBe(200);
       expect(stats.min).toBe(100);
       expect(stats.max).toBe(300);
@@ -246,10 +246,7 @@ describe('MonitoringService', () => {
         error: 'Connection timeout',
       });
 
-      expect(alertSpy).toHaveBeenCalledWith(
-        'critical',
-        expect.stringContaining('database')
-      );
+      expect(alertSpy).toHaveBeenCalledWith('critical', expect.stringContaining('database'));
     });
   });
 
@@ -273,7 +270,7 @@ describe('MonitoringService', () => {
       await monitoringService.trackRateLimit('user-456', '/api/recipes', true);
 
       const stats = monitoringService.getRateLimitStats();
-      
+
       expect(stats.totalRequests).toBe(3);
       expect(stats.limitedRequests).toBe(2);
       expect(stats.limitedUsers).toContain('user-123');
@@ -304,7 +301,7 @@ describe('MonitoringService', () => {
       await monitoringService.trackFunnelStep('onboarding', 'first_recipe', 'user-123');
 
       const funnel = monitoringService.getFunnelStats('onboarding');
-      
+
       expect(funnel.steps).toContain('signup');
       expect(funnel.steps).toContain('first_recipe');
       expect(funnel.users).toContain('user-123');
@@ -386,16 +383,13 @@ describe('MonitoringService', () => {
 
     it('should detect memory leaks', async () => {
       const alertSpy = jest.spyOn(monitoringService, 'sendAlert');
-      
+
       // Simulate memory growth
       await monitoringService.checkMemoryLeak();
-      
+
       // If memory is growing rapidly, should alert
       if (monitoringService.isMemoryLeaking()) {
-        expect(alertSpy).toHaveBeenCalledWith(
-          'warning',
-          expect.stringContaining('memory leak')
-        );
+        expect(alertSpy).toHaveBeenCalledWith('warning', expect.stringContaining('memory leak'));
       }
     });
   });
@@ -478,7 +472,7 @@ class MonitoringService {
         const duration = Date.now() - start;
         logger.debug(`${operation} completed`, { duration });
         return duration;
-      }
+      },
     };
   }
 
@@ -548,10 +542,11 @@ class MonitoringService {
     const key = `${severity}:${message}`;
     const now = Date.now();
     const lastAlert = this.alertThrottle.get(key) || 0;
-    
-    if (now - lastAlert > 60000) { // Throttle to once per minute
+
+    if (now - lastAlert > 60000) {
+      // Throttle to once per minute
       this.alertThrottle.set(key, now);
-      
+
       if (severity === 'critical' || severity === 'error') {
         logger.error(`ALERT [${severity}]: ${message}`, context);
       } else if (severity === 'warning') {
@@ -579,7 +574,7 @@ class MonitoringService {
     let totalRequests = 0;
     let limitedRequests = 0;
     const limitedUsers = new Set<string>();
-    
+
     for (const [key, stats] of this.rateLimits) {
       totalRequests += stats.total;
       limitedRequests += stats.limited;
@@ -588,7 +583,7 @@ class MonitoringService {
         if (userId) limitedUsers.add(userId);
       }
     }
-    
+
     return {
       totalRequests,
       limitedRequests,

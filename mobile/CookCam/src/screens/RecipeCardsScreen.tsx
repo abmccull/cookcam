@@ -1,23 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Dimensions,
-  Alert,
-  _Modal,
-  ScrollView} from "react-native";
-import {
-  _Heart,
-  X,
-  RotateCcw,
-  ChefHat,
-  _Clock,
-  _Users,
-  _Plus,
-  _ArrowRight,
-  _Flame} from "lucide-react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Dimensions, Alert } from "react-native";
+import { X, RotateCcw, ChefHat } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { cookCamApi } from "../services/cookCamApi";
 import LoadingAnimation from "../components/LoadingAnimation";
@@ -25,21 +8,35 @@ import CardStack from "../components/CardStack";
 import SafeScreen from "../components/SafeScreen";
 import { Recipe } from "../utils/recipeTypes";
 import logger from "../utils/logger";
+import type { AppNavigation, AppRoute } from "../types/navigation";
+import { getUnknownErrorMessage } from "../types/navigation";
+
+interface RecipePreview {
+  id?: string;
+  title?: string;
+  description?: string;
+  estimatedTime?: number;
+  difficulty?: string;
+  cuisineType?: string;
+}
 
 const { width: _SCREEN_WIDTH, height: _SCREEN_HEIGHT } = Dimensions.get("window");
 
 interface RecipeCardsScreenProps {
-  navigation: unknown;
-  route: unknown;
+  navigation?: AppNavigation;
+  route?: AppRoute<{
+    ingredients?: Array<string | { name?: string }>;
+    preferences?: Record<string, any>;
+  }>;
 }
 
 const RecipeCardsScreen: React.FC<RecipeCardsScreenProps> = ({
   navigation,
   route}) => {
-  const { ingredients = [], preferences = {} } = route.params || {};
+  const { ingredients = [], preferences = {} } = route?.params || {};
 
   const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [rawPreviews, setRawPreviews] = useState<unknown[]>([]);
+  const [rawPreviews, setRawPreviews] = useState<RecipePreview[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isGeneratingDetailed, setIsGeneratingDetailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +59,9 @@ const RecipeCardsScreen: React.FC<RecipeCardsScreenProps> = ({
         difficulty: preferences.difficulty,
         dietary: preferences.dietary,
         cuisine: preferences.cuisine});
-      const detectedIngredients = ingredients.map((ing: unknown) => ing.name);
+      const detectedIngredients = ingredients.map((ing: string | { name?: string }) =>
+        typeof ing === "string" ? ing : ing.name || "",
+      );
 
       // Map frontend preferences to the structure the backend API expects
       const apiPreferences = {
@@ -95,19 +94,21 @@ const RecipeCardsScreen: React.FC<RecipeCardsScreenProps> = ({
 
       if (response.success && response.data?.data?.previews?.length) {
         const { previews, sessionId } = response.data.data;
-        setSessionId(sessionId);
+        setSessionId(sessionId || null);
         setRawPreviews(previews);
 
         const formattedRecipes: Recipe[] = previews.map(
-          (p: unknown, index: number) => ({
+          (p: RecipePreview, index: number) => ({
             id: p.id || `preview-${sessionId}-${index}`, // Use sessionId for better tracking
-            title: p.title,
-            description: p.description,
-            image: `https://via.placeholder.com/400x300/4CAF50/FFFFFF?text=${encodeURIComponent(p.title)}`, // Placeholder
-            cookingTime: `${p.estimatedTime} min`,
+            title: p.title || "Untitled recipe",
+            description: p.description || "",
+            image: `https://via.placeholder.com/400x300/4CAF50/FFFFFF?text=${encodeURIComponent(p.title || "recipe")}`, // Placeholder
+            cookingTime: `${p.estimatedTime ?? 0} min`,
             servings: preferences.servingSize || 2,
-            difficulty: p.difficulty,
-            tags: [p.cuisineType, "AI Generated"].filter(Boolean),
+            difficulty: p.difficulty || "medium",
+            tags: [p.cuisineType, "AI Generated"].filter(Boolean) as string[],
+            ingredients: [],
+            instructions: [],
             // Add preview data for favorites functionality
             previewData: p,
             isPreview: true, // Flag to indicate this is a preview, not a saved recipe
@@ -125,7 +126,7 @@ const RecipeCardsScreen: React.FC<RecipeCardsScreenProps> = ({
       }
     } catch (e: unknown) {
       logger.error("❌ Recipe generation failed", e);
-      setError(e.message || "Could not fetch recipes.");
+      setError(getUnknownErrorMessage(e) || "Could not fetch recipes.");
     } finally {
       setIsLoading(false);
     }
@@ -190,11 +191,13 @@ const RecipeCardsScreen: React.FC<RecipeCardsScreenProps> = ({
           ...recipe,
           ingredients: detailedRecipe.ingredients || recipe.ingredients,
           instructions:
-            detailedRecipe.instructions?.map((inst: unknown) =>
-              typeof inst === "string" ? inst : inst.instruction) || [],
+            detailedRecipe.instructions?.map((inst: string | { instruction?: string }, index: number) => ({
+              step: index + 1,
+              instruction: typeof inst === "string" ? inst : inst.instruction || "",
+            })) || [],
           tips: detailedRecipe.tips || []};
 
-        navigation.navigate("CookMode", {
+        navigation?.navigate("CookMode", {
           recipe: cookModeRecipe,
           sessionId: sessionId,
           detailedRecipeId: responseData.stored_recipe?.id});
@@ -228,7 +231,7 @@ const RecipeCardsScreen: React.FC<RecipeCardsScreenProps> = ({
       logger.debug("❤️ Toggling favorite for recipe:", recipe.title);
 
       // Check if this is a preview recipe (not yet saved)
-      if ((recipe as unknown).isPreview) {
+      if (recipe.isPreview) {
         // First, we need to generate and save the detailed recipe
         const recipePreviewData = rawPreviews.find(
           (p) =>

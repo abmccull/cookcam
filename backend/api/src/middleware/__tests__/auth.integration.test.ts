@@ -3,16 +3,20 @@ import { Request, Response, NextFunction } from 'express';
 import { supabase } from '../../index';
 
 // Mock the middleware function (simplified version)
-const authenticateUser = async (req: Request & { user?: any }, res: Response, next: NextFunction) => {
+const authenticateUser = async (
+  req: Request & { user?: any },
+  res: Response,
+  next: NextFunction
+) => {
   try {
     const authHeader = req.headers.authorization;
-    
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({ error: 'No token provided' });
     }
 
     const token = authHeader.substring(7);
-    
+
     if (!token) {
       return res.status(401).json({ error: 'Invalid token format' });
     }
@@ -22,7 +26,7 @@ const authenticateUser = async (req: Request & { user?: any }, res: Response, ne
       req.user = {
         id: 'user-123',
         email: 'test@example.com',
-        subscription_tier: 'free'
+        subscription_tier: 'free',
       };
       return next();
     } else if (token === 'expired-token') {
@@ -69,7 +73,7 @@ describe('Authentication Middleware Integration Tests', () => {
   describe('Token Validation', () => {
     it('should authenticate valid Bearer token', async () => {
       mockReq.headers = {
-        authorization: 'Bearer valid-token'
+        authorization: 'Bearer valid-token',
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -90,7 +94,7 @@ describe('Authentication Middleware Integration Tests', () => {
 
     it('should reject invalid token format', async () => {
       mockReq.headers = {
-        authorization: 'Basic invalid-format'
+        authorization: 'Basic invalid-format',
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -102,7 +106,7 @@ describe('Authentication Middleware Integration Tests', () => {
 
     it('should reject empty token', async () => {
       mockReq.headers = {
-        authorization: 'Bearer '
+        authorization: 'Bearer ',
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -114,7 +118,7 @@ describe('Authentication Middleware Integration Tests', () => {
 
     it('should reject expired tokens', async () => {
       mockReq.headers = {
-        authorization: 'Bearer expired-token'
+        authorization: 'Bearer expired-token',
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -126,7 +130,7 @@ describe('Authentication Middleware Integration Tests', () => {
 
     it('should reject invalid tokens', async () => {
       mockReq.headers = {
-        authorization: 'Bearer invalid-token'
+        authorization: 'Bearer invalid-token',
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -140,7 +144,7 @@ describe('Authentication Middleware Integration Tests', () => {
   describe('User Context', () => {
     it('should attach user object to request', async () => {
       mockReq.headers = {
-        authorization: 'Bearer valid-token'
+        authorization: 'Bearer valid-token',
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -148,7 +152,7 @@ describe('Authentication Middleware Integration Tests', () => {
       expect(mockReq.user).toEqual({
         id: 'user-123',
         email: 'test@example.com',
-        subscription_tier: 'free'
+        subscription_tier: 'free',
       });
     });
 
@@ -161,24 +165,28 @@ describe('Authentication Middleware Integration Tests', () => {
           name: 'Test User',
           subscription_tier: 'premium',
           total_xp: 150,
-          level: 5
+          level: 5,
         },
-        error: null
+        error: null,
       };
 
       (supabase.from as jest.Mock)().select().eq().single.mockResolvedValue(mockUserProfile);
 
       // Enhanced middleware that fetches user profile
-      const enhancedAuthenticateUser = async (req: Request & { user?: any }, res: Response, next: NextFunction) => {
+      const enhancedAuthenticateUser = async (
+        req: Request & { user?: any },
+        res: Response,
+        next: NextFunction
+      ) => {
         try {
           const authHeader = req.headers.authorization;
-          
+
           if (!authHeader || !authHeader.startsWith('Bearer ')) {
             return res.status(401).json({ error: 'No token provided' });
           }
 
           const token = authHeader.substring(7);
-          
+
           if (token === 'valid-token') {
             // Fetch full user profile
             const { data: userProfile } = await supabase
@@ -198,7 +206,7 @@ describe('Authentication Middleware Integration Tests', () => {
       };
 
       mockReq.headers = {
-        authorization: 'Bearer valid-token'
+        authorization: 'Bearer valid-token',
       };
 
       await enhancedAuthenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -229,7 +237,7 @@ describe('Authentication Middleware Integration Tests', () => {
 
     it('should handle malformed Authorization headers', async () => {
       mockReq.headers = {
-        authorization: 'Bearer ' // Malformed - space but no token
+        authorization: 'Bearer ', // Malformed - space but no token
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -239,20 +247,25 @@ describe('Authentication Middleware Integration Tests', () => {
     });
 
     it('should handle Supabase connection errors', async () => {
-      (supabase.from as jest.Mock)().select().eq().single.mockRejectedValue(
-        new Error('Database connection failed')
-      );
+      (supabase.from as jest.Mock)()
+        .select()
+        .eq()
+        .single.mockRejectedValue(new Error('Database connection failed'));
 
-      const dbAuthMiddleware = async (req: Request & { user?: any }, res: Response, next: NextFunction) => {
+      const dbAuthMiddleware = async (
+        req: Request & { user?: any },
+        res: Response,
+        next: NextFunction
+      ) => {
         try {
           const authHeader = req.headers.authorization;
-          
+
           if (!authHeader || !authHeader.startsWith('Bearer ')) {
             return res.status(401).json({ error: 'No token provided' });
           }
 
           const token = authHeader.substring(7);
-          
+
           if (token === 'valid-token') {
             // This will throw an error
             await supabase.from('users').select('*').eq('id', 'user-123').single();
@@ -265,7 +278,7 @@ describe('Authentication Middleware Integration Tests', () => {
       };
 
       mockReq.headers = {
-        authorization: 'Bearer valid-token'
+        authorization: 'Bearer valid-token',
       };
 
       await dbAuthMiddleware(mockReq as Request, mockRes as Response, mockNext);
@@ -278,25 +291,25 @@ describe('Authentication Middleware Integration Tests', () => {
   describe('Security', () => {
     it('should not expose sensitive information in errors', async () => {
       mockReq.headers = {
-        authorization: 'Bearer malicious-token-with-sql-injection'
+        authorization: 'Bearer malicious-token-with-sql-injection',
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
 
       expect(mockRes.status).toHaveBeenCalledWith(401);
       expect(mockRes.json).toHaveBeenCalledWith({ error: 'Invalid token' });
-      
+
       // Should not contain the actual token in the error
       expect(mockRes.json).not.toHaveBeenCalledWith(
         expect.objectContaining({
-          error: expect.stringContaining('malicious-token-with-sql-injection')
+          error: expect.stringContaining('malicious-token-with-sql-injection'),
         })
       );
     });
 
     it('should handle case-sensitive token validation', async () => {
       mockReq.headers = {
-        authorization: 'bearer valid-token' // lowercase 'bearer'
+        authorization: 'bearer valid-token', // lowercase 'bearer'
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -307,7 +320,7 @@ describe('Authentication Middleware Integration Tests', () => {
 
     it('should prevent header injection attacks', async () => {
       mockReq.headers = {
-        authorization: 'Bearer valid-token\r\nX-Injected-Header: malicious'
+        authorization: 'Bearer valid-token\r\nX-Injected-Header: malicious',
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -323,7 +336,7 @@ describe('Authentication Middleware Integration Tests', () => {
         const req = { headers: { authorization: 'Bearer valid-token' } };
         const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
         const next = jest.fn();
-        
+
         return authenticateUser(req as Request, res as Response, next);
       });
 
@@ -335,7 +348,7 @@ describe('Authentication Middleware Integration Tests', () => {
 
     it('should have minimal performance overhead', async () => {
       mockReq.headers = {
-        authorization: 'Bearer valid-token'
+        authorization: 'Bearer valid-token',
       };
 
       const start = Date.now();
@@ -352,15 +365,15 @@ describe('Authentication Middleware Integration Tests', () => {
       const tokenTypes = [
         'Bearer jwt.token.here',
         'Bearer session-token-123',
-        'Bearer api-key-456'
+        'Bearer api-key-456',
       ];
 
       for (const authHeader of tokenTypes) {
         mockReq.headers = { authorization: authHeader };
         mockNext = jest.fn();
-        
+
         await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
-        
+
         // All should fail since they're not 'valid-token'
         expect(mockRes.status).toHaveBeenCalledWith(401);
       }
@@ -368,10 +381,14 @@ describe('Authentication Middleware Integration Tests', () => {
 
     it('should handle user session validation', async () => {
       // Mock session-based authentication
-      const sessionAuthMiddleware = async (req: Request & { user?: any }, res: Response, next: NextFunction) => {
+      const sessionAuthMiddleware = async (
+        req: Request & { user?: any },
+        res: Response,
+        next: NextFunction
+      ) => {
         try {
           const sessionId = req.headers['x-session-id'] as string;
-          
+
           if (!sessionId) {
             return res.status(401).json({ error: 'Session required' });
           }
@@ -388,7 +405,7 @@ describe('Authentication Middleware Integration Tests', () => {
       };
 
       mockReq.headers = {
-        'x-session-id': 'valid-session-123'
+        'x-session-id': 'valid-session-123',
       };
 
       await sessionAuthMiddleware(mockReq as Request, mockRes as Response, mockNext);
@@ -401,7 +418,7 @@ describe('Authentication Middleware Integration Tests', () => {
   describe('Subscription Tier Validation', () => {
     it('should include subscription information in user context', async () => {
       mockReq.headers = {
-        authorization: 'Bearer valid-token'
+        authorization: 'Bearer valid-token',
       };
 
       await authenticateUser(mockReq as Request, mockRes as Response, mockNext);
@@ -410,15 +427,19 @@ describe('Authentication Middleware Integration Tests', () => {
     });
 
     it('should handle premium user authentication', async () => {
-      const premiumAuthMiddleware = async (req: Request & { user?: any }, res: Response, next: NextFunction) => {
+      const premiumAuthMiddleware = async (
+        req: Request & { user?: any },
+        res: Response,
+        next: NextFunction
+      ) => {
         try {
           const authHeader = req.headers.authorization;
-          
+
           if (authHeader === 'Bearer premium-token') {
             req.user = {
               id: 'premium-user-123',
               email: 'premium@example.com',
-              subscription_tier: 'premium'
+              subscription_tier: 'premium',
             };
             return next();
           } else {
@@ -430,7 +451,7 @@ describe('Authentication Middleware Integration Tests', () => {
       };
 
       mockReq.headers = {
-        authorization: 'Bearer premium-token'
+        authorization: 'Bearer premium-token',
       };
 
       await premiumAuthMiddleware(mockReq as Request, mockRes as Response, mockNext);

@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  _View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  ActivityIndicator,
-  AppState} from "react-native";
+import { Text, TouchableOpacity, StyleSheet, ActivityIndicator, AppState, StyleProp, ViewStyle } from "react-native";
 import { Fingerprint, Scan, Shield } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import BiometricAuthService from "../services/biometricAuth";
@@ -19,7 +12,7 @@ interface BiometricLoginProps {
     refreshToken?: string | undefined;
   }) => void;
   onError?: (_error: string) => void;
-  style?: unknown;
+  style?: StyleProp<ViewStyle>;
   disabled?: boolean;
   showLabel?: boolean;
   size?: "small" | "medium" | "large";

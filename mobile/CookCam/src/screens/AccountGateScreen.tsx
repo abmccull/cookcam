@@ -1,12 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  Alert,
-  ActivityIndicator} from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity, SafeAreaView, Alert, ActivityIndicator } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { RootStackParamList } from "../App";
@@ -25,7 +18,7 @@ const AccountGateScreen: React.FC<AccountGateScreenProps> = ({
   const [loadingType, setLoadingType] = useState<
     "apple" | "google" | "email" | null
   >(null);
-  const { intendedPlan = "cooking", _tempData } = route.params || {};
+  const { intendedPlan = "cooking" } = route.params || {};
 
   const handleAppleSignIn = async () => {
     try {

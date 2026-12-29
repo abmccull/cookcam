@@ -92,8 +92,8 @@ class GamificationService {
             success: true,
             data: {
               xp_gained: amount,
-              total_xp: response.data?.new_total_xp,
-              level: response.data?.new_level}};
+              total_xp: (response.data as { new_total_xp?: number } | undefined)?.new_total_xp,
+              level: (response.data as { new_level?: number } | undefined)?.new_level}};
         } else {
           logger.error("❌ API call failed:", response.error);
           return { success: false, error: response.error };

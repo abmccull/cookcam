@@ -42,7 +42,7 @@ export const CreatorScreen = (props: ScreenProps<"Creator">) => (
   </Suspense>
 );
 
-export const IngredientReviewScreen = (props: ScreenProps<"Camera">) => (
+export const IngredientReviewScreen = (props: ScreenProps<"IngredientReview">) => (
   <Suspense fallback={<LoadingFallback />}>
     <LazyIngredientReviewScreen {...props} />
   </Suspense>
@@ -57,19 +57,19 @@ export const ProfileScreen = (props: ScreenProps<"Profile">) => (
 export const CreatorOnboardingScreen = (
   props: ScreenProps<"CreatorOnboarding">) => (
   <Suspense fallback={<LoadingFallback />}>
-    <LazyCreatorOnboardingScreen {...props} />
+    <LazyCreatorOnboardingScreen {...(props as any)} />
   </Suspense>
 );
 
 export const CameraScreen = (props: ScreenProps<"Camera">) => (
   <Suspense fallback={<LoadingFallback />}>
-    <LazyCameraScreen {...props} />
+    <LazyCameraScreen {...(props as any)} />
   </Suspense>
 );
 
 export const PreferencesScreen = (props: ScreenProps<"Preferences">) => (
   <Suspense fallback={<LoadingFallback />}>
-    <LazyPreferencesScreen {...props} />
+    <LazyPreferencesScreen {...(props as any)} />
   </Suspense>
 );
 

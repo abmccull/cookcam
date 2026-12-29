@@ -1,12 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  Modal,
-} from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity, ScrollView, Modal } from "react-native";
 import { X, Filter } from "lucide-react-native";
 
 interface FilterOptions {

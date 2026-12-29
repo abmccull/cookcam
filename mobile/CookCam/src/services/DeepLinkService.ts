@@ -12,7 +12,9 @@ interface DeepLinkData {
 class DeepLinkService {
   private static instance: DeepLinkService;
   private pendingLink: DeepLinkData | null = null;
-  private navigationRef: unknown = null;
+  private navigationRef: {
+    current?: { navigate: (name: string, params?: object) => void } | null;
+  } | null = null;
 
   static getInstance(): DeepLinkService {
     if (!DeepLinkService.instance) {
@@ -21,7 +23,9 @@ class DeepLinkService {
     return DeepLinkService.instance;
   }
 
-  setNavigationRef(ref: unknown) {
+  setNavigationRef(ref: {
+    current?: { navigate: (name: string, params?: object) => void } | null;
+  }) {
     this.navigationRef = ref;
   }
 
@@ -68,7 +72,7 @@ class DeepLinkService {
   private parseURL(url: string): DeepLinkData | null {
     try {
       const urlObj = new URL(url);
-      const path = (urlObj as unknown).pathname || '/';
+      const path = urlObj.pathname || "/";
 
       logger.debug("🔍 Parsing URL path:", path);
 

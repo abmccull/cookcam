@@ -6,9 +6,7 @@ import Joi from 'joi';
  */
 export const envSchema = Joi.object({
   // Node Environment
-  NODE_ENV: Joi.string()
-    .valid('development', 'staging', 'production')
-    .default('development'),
+  NODE_ENV: Joi.string().valid('development', 'staging', 'production').default('development'),
 
   // Server Configuration
   PORT: Joi.number().port().default(3000),
@@ -25,22 +23,28 @@ export const envSchema = Joi.object({
   SUPABASE_SERVICE_KEY: Joi.string().optional(),
 
   // JWT Configuration (CRITICAL - no defaults in production)
-  JWT_SECRET: Joi.string().min(32).when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.optional(),
-  }).messages({
-    'any.required': 'JWT_SECRET is required in production (minimum 32 characters)',
-    'string.min': 'JWT_SECRET must be at least 32 characters long',
-  }),
-  JWT_REFRESH_SECRET: Joi.string().min(32).when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.optional(),
-  }).messages({
-    'any.required': 'JWT_REFRESH_SECRET is required in production (minimum 32 characters)',
-    'string.min': 'JWT_REFRESH_SECRET must be at least 32 characters long',
-  }),
+  JWT_SECRET: Joi.string()
+    .min(32)
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    })
+    .messages({
+      'any.required': 'JWT_SECRET is required in production (minimum 32 characters)',
+      'string.min': 'JWT_SECRET must be at least 32 characters long',
+    }),
+  JWT_REFRESH_SECRET: Joi.string()
+    .min(32)
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    })
+    .messages({
+      'any.required': 'JWT_REFRESH_SECRET is required in production (minimum 32 characters)',
+      'string.min': 'JWT_REFRESH_SECRET must be at least 32 characters long',
+    }),
   JWT_EXPIRY: Joi.string().default('1h'),
   JWT_REFRESH_EXPIRY: Joi.string().default('7d'),
 
@@ -53,49 +57,62 @@ export const envSchema = Joi.object({
   USDA_API_KEY: Joi.string().optional(),
 
   // Sentry Configuration (Required in production)
-  SENTRY_DSN: Joi.string().uri().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.optional(),
-  }).messages({
-    'any.required': 'SENTRY_DSN is required in production for error tracking',
-  }),
+  SENTRY_DSN: Joi.string()
+    .uri()
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    })
+    .messages({
+      'any.required': 'SENTRY_DSN is required in production for error tracking',
+    }),
 
   // Stripe Configuration (Required for payments)
-  STRIPE_SECRET_KEY: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.optional(),
-  }).messages({
-    'any.required': 'STRIPE_SECRET_KEY is required in production',
-  }),
-  STRIPE_WEBHOOK_SECRET: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.optional(),
-  }).messages({
-    'any.required': 'STRIPE_WEBHOOK_SECRET is required in production for secure webhook processing',
-  }),
+  STRIPE_SECRET_KEY: Joi.string()
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    })
+    .messages({
+      'any.required': 'STRIPE_SECRET_KEY is required in production',
+    }),
+  STRIPE_WEBHOOK_SECRET: Joi.string()
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    })
+    .messages({
+      'any.required':
+        'STRIPE_WEBHOOK_SECRET is required in production for secure webhook processing',
+    }),
   STRIPE_PUBLISHABLE_KEY: Joi.string().optional(),
 
   // Apple IAP Configuration (Required for iOS subscriptions)
-  APPLE_SHARED_SECRET: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.optional(),
-  }).messages({
-    'any.required': 'APPLE_SHARED_SECRET is required in production for iOS IAP validation',
-  }),
+  APPLE_SHARED_SECRET: Joi.string()
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    })
+    .messages({
+      'any.required': 'APPLE_SHARED_SECRET is required in production for iOS IAP validation',
+    }),
 
   // Google Play Configuration (Required for Android subscriptions)
   GOOGLE_PLAY_PACKAGE_NAME: Joi.string().default('com.cookcam.app'),
-  GOOGLE_SERVICE_ACCOUNT_KEY: Joi.string().when('NODE_ENV', {
-    is: 'production',
-    then: Joi.required(),
-    otherwise: Joi.optional(),
-  }).messages({
-    'any.required': 'GOOGLE_SERVICE_ACCOUNT_KEY is required in production for Android IAP validation',
-  }),
+  GOOGLE_SERVICE_ACCOUNT_KEY: Joi.string()
+    .when('NODE_ENV', {
+      is: 'production',
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    })
+    .messages({
+      'any.required':
+        'GOOGLE_SERVICE_ACCOUNT_KEY is required in production for Android IAP validation',
+    }),
 
   // CORS Configuration
   CORS_ORIGIN: Joi.string().default('http://localhost:8081'),
@@ -116,9 +133,7 @@ export const envSchema = Joi.object({
   ENABLE_RATE_LIMITING: Joi.boolean().default(true),
 
   // Monitoring
-  LOG_LEVEL: Joi.string()
-    .valid('error', 'warn', 'info', 'debug')
-    .default('info'),
+  LOG_LEVEL: Joi.string().valid('error', 'warn', 'info', 'debug').default('info'),
 }).custom((value, helpers) => {
   // Custom validation: at least one service key must be present
   if (!value.SUPABASE_SERVICE_ROLE_KEY && !value.SUPABASE_SERVICE_KEY) {
@@ -164,4 +179,3 @@ export interface ValidatedEnv {
   ENABLE_RATE_LIMITING: boolean;
   LOG_LEVEL: 'error' | 'warn' | 'info' | 'debug';
 }
-

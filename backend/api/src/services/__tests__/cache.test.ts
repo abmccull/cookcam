@@ -141,11 +141,7 @@ describe('CacheService', () => {
 
   describe('Batch Operations', () => {
     it('should get multiple values', async () => {
-      const values = [
-        JSON.stringify({ id: 1 }),
-        JSON.stringify({ id: 2 }),
-        null
-      ];
+      const values = [JSON.stringify({ id: 1 }), JSON.stringify({ id: 2 }), null];
       mockRedis.mget.mockResolvedValue(values);
 
       const result = await cacheService.getMultiple(['key1', 'key2', 'key3']);
@@ -159,7 +155,7 @@ describe('CacheService', () => {
 
       const result = await cacheService.setMultiple([
         { key: 'key1', value: { id: 1 }, ttl: 3600 },
-        { key: 'key2', value: { id: 2 }, ttl: 7200 }
+        { key: 'key2', value: { id: 2 }, ttl: 7200 },
       ]);
 
       expect(result).toBe(true);
@@ -227,7 +223,7 @@ describe('CacheService', () => {
     it('should implement cache-aside pattern', async () => {
       // Cache miss scenario
       mockRedis.get.mockResolvedValue(null);
-      
+
       const loader = jest.fn().mockResolvedValue({ data: 'fresh' });
       const result = await cacheService.getOrSet('test-key', loader, 3600);
 
@@ -239,7 +235,7 @@ describe('CacheService', () => {
     it('should implement cache-through pattern', async () => {
       // Cache hit scenario
       mockRedis.get.mockResolvedValue(JSON.stringify({ data: 'cached' }));
-      
+
       const loader = jest.fn();
       const result = await cacheService.getOrSet('test-key', loader, 3600);
 
@@ -250,7 +246,7 @@ describe('CacheService', () => {
     it('should handle cache stampede prevention', async () => {
       const promises = [];
       const loader = jest.fn().mockResolvedValue({ data: 'loaded' });
-      
+
       mockRedis.get.mockResolvedValue(null);
       mockRedis.setex.mockResolvedValue('OK');
 
@@ -296,10 +292,8 @@ describe('CacheService', () => {
       cacheService.onReconnect(onReconnect);
 
       // Simulate reconnection
-      const reconnectHandler = mockRedis.on.mock.calls.find(
-        call => call[0] === 'reconnecting'
-      );
-      
+      const reconnectHandler = mockRedis.on.mock.calls.find((call) => call[0] === 'reconnecting');
+
       if (reconnectHandler) {
         reconnectHandler[1]();
       }
@@ -381,12 +375,12 @@ class CacheService {
 
   async getMultiple(keys: string[]): Promise<any[]> {
     const values = await this.redis.mget(keys);
-    return values.map((v: string | null) => v ? JSON.parse(v) : null);
+    return values.map((v: string | null) => (v ? JSON.parse(v) : null));
   }
 
   async setMultiple(items: Array<{ key: string; value: any; ttl: number }>): Promise<boolean> {
     const pipeline = this.redis.pipeline();
-    items.forEach(item => {
+    items.forEach((item) => {
       pipeline.set(item.key, JSON.stringify(item.value));
     });
     await pipeline.exec();
@@ -432,7 +426,7 @@ class CacheService {
   async getStats() {
     const total = this.stats.hits + this.stats.misses;
     return {
-      hitRate: total > 0 ? this.stats.hits / total : 0
+      hitRate: total > 0 ? this.stats.hits / total : 0,
     };
   }
 

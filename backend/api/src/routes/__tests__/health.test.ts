@@ -47,9 +47,8 @@ healthRouter.get('/', async (req, res) => {
     checks.cache = 'unhealthy';
   }
 
-  const allHealthy = checks.api === 'healthy' && 
-                     checks.database === 'healthy' && 
-                     checks.cache === 'healthy';
+  const allHealthy =
+    checks.api === 'healthy' && checks.database === 'healthy' && checks.cache === 'healthy';
 
   res.status(allHealthy ? 200 : 503).json(checks);
 });
@@ -116,7 +115,10 @@ describe('Health Routes', () => {
 
   describe('GET /health', () => {
     it('should return healthy status when all services are up', async () => {
-      mockSupabase.from().select().limit.mockResolvedValue({ data: [{ id: 1 }], error: null });
+      mockSupabase
+        .from()
+        .select()
+        .limit.mockResolvedValue({ data: [{ id: 1 }], error: null });
       mockRedis.ping.mockResolvedValue('PONG');
 
       const response = await request(app).get('/health');
@@ -132,7 +134,10 @@ describe('Health Routes', () => {
     });
 
     it('should return 503 when database is unhealthy', async () => {
-      mockSupabase.from().select().limit.mockResolvedValue({ data: null, error: new Error('DB Error') });
+      mockSupabase
+        .from()
+        .select()
+        .limit.mockResolvedValue({ data: null, error: new Error('DB Error') });
       mockRedis.ping.mockResolvedValue('PONG');
 
       const response = await request(app).get('/health');
@@ -143,7 +148,10 @@ describe('Health Routes', () => {
     });
 
     it('should return 503 when cache is unhealthy', async () => {
-      mockSupabase.from().select().limit.mockResolvedValue({ data: [{ id: 1 }], error: null });
+      mockSupabase
+        .from()
+        .select()
+        .limit.mockResolvedValue({ data: [{ id: 1 }], error: null });
       mockRedis.ping.mockRejectedValue(new Error('Redis error'));
 
       const response = await request(app).get('/health');
@@ -195,7 +203,10 @@ describe('Health Routes', () => {
 
   describe('GET /health/ready', () => {
     it('should return ready when all services are available', async () => {
-      mockSupabase.from().select().limit.mockResolvedValue({ data: [{ id: 1 }], error: null });
+      mockSupabase
+        .from()
+        .select()
+        .limit.mockResolvedValue({ data: [{ id: 1 }], error: null });
       mockRedis.ping.mockResolvedValue('PONG');
 
       const response = await request(app).get('/health/ready');
@@ -221,7 +232,10 @@ describe('Health Routes', () => {
     });
 
     it('should return 503 when cache is not ready', async () => {
-      mockSupabase.from().select().limit.mockResolvedValue({ data: [{ id: 1 }], error: null });
+      mockSupabase
+        .from()
+        .select()
+        .limit.mockResolvedValue({ data: [{ id: 1 }], error: null });
       mockRedis.ping.mockRejectedValue(new Error('Redis not ready'));
 
       const response = await request(app).get('/health/ready');
@@ -273,7 +287,9 @@ describe('Health Routes', () => {
 
       expect(response.body.memory_usage_bytes).toBeGreaterThan(0);
       expect(response.body.memory_total_bytes).toBeGreaterThan(0);
-      expect(response.body.memory_usage_bytes).toBeLessThanOrEqual(response.body.memory_total_bytes);
+      expect(response.body.memory_usage_bytes).toBeLessThanOrEqual(
+        response.body.memory_total_bytes
+      );
     });
 
     it('should return CPU usage metrics', async () => {
@@ -300,14 +316,12 @@ describe('Health Routes', () => {
     });
 
     it('should handle concurrent health check requests', async () => {
-      const promises = Array.from({ length: 10 }, () => 
-        request(app).get('/health')
-      );
+      const promises = Array.from({ length: 10 }, () => request(app).get('/health'));
 
       const responses = await Promise.all(promises);
 
       expect(responses).toHaveLength(10);
-      expect(responses.every(r => r.status === 200 || r.status === 503)).toBe(true);
+      expect(responses.every((r) => r.status === 200 || r.status === 503)).toBe(true);
     });
   });
 

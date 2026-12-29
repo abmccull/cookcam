@@ -33,15 +33,16 @@ const PORT = env.PORT;
 // Initialize Sentry for error tracking (Phase 3.1: Enhanced Configuration)
 if (env.SENTRY_DSN) {
   const sampleRate = env.NODE_ENV === 'production' ? 0.1 : env.NODE_ENV === 'staging' ? 0.5 : 1.0;
-  
+
   Sentry.init({
     dsn: env.SENTRY_DSN,
     environment: env.NODE_ENV,
     tracesSampleRate: sampleRate,
-    
+
     // Release tracking with git commit SHA
-    release: process.env.GIT_COMMIT_SHA || `cookcam-api@${process.env.npm_package_version || '1.0.0'}`,
-    
+    release:
+      process.env.GIT_COMMIT_SHA || `cookcam-api@${process.env.npm_package_version || '1.0.0'}`,
+
     // Custom error fingerprinting for better grouping
     beforeSend(event, hint) {
       // Scrub sensitive data from Sentry events
@@ -55,7 +56,15 @@ if (env.SENTRY_DSN) {
         // Scrub sensitive query params and body
         if (event.request.data && typeof event.request.data === 'object') {
           const data = event.request.data as Record<string, unknown>;
-          ['password', 'token', 'secret', 'apiKey', 'receipt', 'purchaseToken', 'stripeToken'].forEach(key => {
+          [
+            'password',
+            'token',
+            'secret',
+            'apiKey',
+            'receipt',
+            'purchaseToken',
+            'stripeToken',
+          ].forEach((key) => {
             if (key in data) {
               data[key] = '[REDACTED]';
             }
@@ -88,7 +97,7 @@ if (env.SENTRY_DSN) {
 
       return event;
     },
-    
+
     // Filter out noisy breadcrumbs
     beforeBreadcrumb(breadcrumb) {
       // Filter out static file requests
@@ -101,12 +110,9 @@ if (env.SENTRY_DSN) {
       }
       return breadcrumb;
     },
-    
+
     // Performance monitoring integrations
-    integrations: [
-      httpIntegration(),
-      expressIntegration(),
-    ],
+    integrations: [httpIntegration(), expressIntegration()],
   });
 
   logger.info('✅ Sentry initialized with enhanced configuration', {
@@ -122,10 +128,7 @@ if (env.SENTRY_DSN) {
 const httpServer = http.createServer(app);
 
 // Initialize Supabase client (for regular operations)
-export const supabase = createClient(
-  env.SUPABASE_URL,
-  env.SUPABASE_ANON_KEY
-);
+export const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
 
 // Initialize Supabase service role client (for user impersonation and admin operations)
 const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_KEY;
@@ -134,16 +137,12 @@ if (!serviceRoleKey) {
   throw new Error('SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SERVICE_KEY is required');
 }
 
-export const supabaseServiceRole = createClient(
-  env.SUPABASE_URL,
-  serviceRoleKey,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  }
-);
+export const supabaseServiceRole = createClient(env.SUPABASE_URL, serviceRoleKey, {
+  auth: {
+    autoRefreshToken: false,
+    persistSession: false,
+  },
+});
 
 // Helper function to create authenticated client for a specific user
 export const createAuthenticatedClient = (userJwt: string) => {
@@ -189,6 +188,11 @@ app.use(
     credentials: true,
   })
 );
+// Stripe needs the raw body for webhook signature verification.
+app.use('/api/v1/subscription/webhook/stripe', express.raw({ type: 'application/json' }));
+app.use('/api/subscription/webhook/stripe', express.raw({ type: 'application/json' }));
+app.use('/api/v1/subscription/webhook/stripe-connect', express.raw({ type: 'application/json' }));
+app.use('/api/subscription/webhook/stripe-connect', express.raw({ type: 'application/json' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(morgan('combined'));
@@ -346,12 +350,14 @@ httpServer.listen(PORT, () => {
 
   // Start monitoring if in production
   if (env.NODE_ENV === 'production') {
-    import('./services/monitoring').then(({ monitoringService }) => {
-      monitoringService.startHealthChecks(60000); // Check every minute
-      logger.info('📊 Monitoring service started');
-    }).catch((error) => {
-      logger.error('❌ Failed to start monitoring service', { error });
-    });
+    import('./services/monitoring')
+      .then(({ monitoringService }) => {
+        monitoringService.startHealthChecks(60000); // Check every minute
+        logger.info('📊 Monitoring service started');
+      })
+      .catch((error) => {
+        logger.error('❌ Failed to start monitoring service', { error });
+      });
   }
 });
 

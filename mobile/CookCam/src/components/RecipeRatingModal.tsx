@@ -1,16 +1,5 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-  Image} from "react-native";
+import { View, Text, StyleSheet, Modal, TouchableOpacity, ScrollView, TextInput, KeyboardAvoidingView, Platform, Alert, Image } from "react-native";
 import { Star, X, Camera } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import RecipeCompletionPhoto from "./RecipeCompletionPhoto";

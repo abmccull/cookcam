@@ -388,7 +388,15 @@ async function createGamificationTables() {
     ];
 
     for (const achievement of defaultAchievements) {
-      const { error } = await supabase.from('achievements').insert(achievement);
+      const { error } = await supabase.from('achievements').insert({
+        key: achievement.key,
+        name: achievement.name,
+        description: achievement.description,
+        category: achievement.category,
+        xp_reward: achievement.xp_reward,
+        rarity: achievement.rarity,
+        requirements: achievement.requirements,
+      });
 
       if (error && !error.message.includes('duplicate key')) {
         console.error(`❌ Error inserting achievement ${achievement.key}:`, error);

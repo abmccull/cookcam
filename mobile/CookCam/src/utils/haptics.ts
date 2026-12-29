@@ -19,7 +19,7 @@ interface HapticOptions {
 // Safe haptic feedback wrapper
 class HapticFeedback {
   private isAvailable = false;
-  private nativeModule: unknown = null;
+  private nativeModule: { trigger: (type: string, options?: HapticOptions) => void } | null = null;
 
   constructor() {
     this.initialize();
@@ -54,7 +54,7 @@ class HapticFeedback {
         ...options,
       };
 
-      this.nativeModule.trigger(type, defaultOptions);
+      this.nativeModule?.trigger(type, defaultOptions);
       logger.debug(`✨ HapticFeedback: Triggered ${type}`);
     } catch (error) {
       logger.warn(`⚠️ HapticFeedback: Failed to trigger ${type}:`, error);

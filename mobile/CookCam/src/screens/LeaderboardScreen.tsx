@@ -1,26 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  ScrollView,
-  ActivityIndicator,
-  Animated,
-  Alert} from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity, ScrollView, ActivityIndicator, Animated, Alert } from "react-native";
 import OptimizedImage from "../components/OptimizedImage";
-import {
-  Trophy,
-  Crown,
-  Medal,
-  Award,
-  TrendingUp,
-  Clock,
-  Users,
-  _Target,
-  _Info,
-  _Zap} from "lucide-react-native";
+import { Trophy, Crown, Medal, Award, TrendingUp, Clock, Users } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
 import { useGamification } from "../context/GamificationContext";
 import { cookCamApi } from "../services/cookCamApi";
@@ -130,9 +111,10 @@ const LeaderboardScreen: React.FC = () => {
         }
 
         // Transform API response to our format
-        const leaderboardData = Array.isArray(response.data)
-          ? response.data
-          : (response.data as unknown)?.leaderboard || [];
+        const payload = response.data as Record<string, any> | any[] | undefined;
+        const leaderboardData = Array.isArray(payload)
+          ? payload
+          : payload?.leaderboard || [];
 
         if (leaderboardData.length === 0) {
           setError("No leaderboard data found. Be the first to start cooking!");
@@ -140,7 +122,7 @@ const LeaderboardScreen: React.FC = () => {
         }
 
         const transformedData: LeaderboardUser[] = leaderboardData.map(
-          (entry: unknown, index: number) => ({
+          (entry: Record<string, any>, index: number) => ({
             id: String(entry.users?.id || `user-${index}`),
             name: String(entry.users?.name || `User ${index + 1}`),
             avatarUrl: entry.users?.avatar_url || undefined,
@@ -159,8 +141,8 @@ const LeaderboardScreen: React.FC = () => {
             setUserRank(userEntry.rank);
           } else {
             // User not in top results - get actual rank from API response
-            const userRank = !Array.isArray(response.data)
-              ? (response.data as unknown)?.userRank
+            const userRank = !Array.isArray(payload)
+              ? payload?.userRank
               : null;
             setUserRank(userRank || null);
           }
@@ -176,7 +158,7 @@ const LeaderboardScreen: React.FC = () => {
     } catch (error: unknown) {
       logger.error(
         "❌ Error loading leaderboard:",
-        (error as unknown)?.message || String(error));
+        error instanceof Error ? error.message : String(error));
       const errorMessage =
         error instanceof Error
           ? error.message

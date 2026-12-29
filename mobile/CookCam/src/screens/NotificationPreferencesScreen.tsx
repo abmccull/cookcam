@@ -1,24 +1,6 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Switch,
-  TouchableOpacity,
-  SafeAreaView,
-  Alert,
-  Platform} from "react-native";
-import {
-  Bell,
-  Flame,
-  Trophy,
-  Users,
-  ChefHat,
-  Target,
-  Clock,
-  Info,
-  ChevronLeft} from "lucide-react-native";
+import { View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity, SafeAreaView, Alert } from "react-native";
+import { Bell, Flame, Trophy, Users, ChefHat, Target, Clock, Info, ChevronLeft } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import * as SecureStore from "expo-secure-store";
 import SmartNotificationService from "../services/SmartNotificationService";
@@ -30,7 +12,7 @@ interface NotificationCategory {
   id: string;
   title: string;
   description: string;
-  icon: unknown;
+  icon: React.ComponentType<{ size?: number; color?: string }>;
   enabled: boolean;
   color: string;
 }

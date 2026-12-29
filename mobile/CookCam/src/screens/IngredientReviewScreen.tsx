@@ -1,34 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Alert,
-  Animated,
-  Modal,
-  StatusBar,
-  Platform} from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Animated, Modal, StatusBar } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  _Check,
-  X,
-  Plus,
-  Star,
-  Camera,
-  _ChefHat,
-  _TrendingUp,
-  _Trophy} from "lucide-react-native";
+import { X, Plus, Star, Camera } from "lucide-react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { RootStackParamList } from "../App";
-import {
-  scale,
-  verticalScale,
-  moderateScale,
-  responsive} from "../utils/responsive";
+import { scale, verticalScale, moderateScale, responsive } from "../utils/responsive";
 import * as Haptics from "expo-haptics";
 import { useAuth } from "../context/AuthContext";
 import { cookCamApi } from "../services/cookCamApi";
@@ -36,6 +13,7 @@ import { cookCamApi } from "../services/cookCamApi";
 import AIChefIcon from "../components/AIChefIcon";
 import LoadingAnimation from "../components/LoadingAnimation";
 import logger from "../utils/logger";
+import { useGamification, XP_VALUES } from "../context/GamificationContext";
 
 interface Ingredient {
   id: string;
@@ -63,7 +41,13 @@ const IngredientReviewScreen: React.FC<IngredientReviewScreenProps> = ({
     // 25% chance (1/4) of mystery box appearing
     return Math.random() < 0.25;
   });
-  const [mysteryReward, setMysteryReward] = useState<unknown>(null);
+  const [mysteryReward, setMysteryReward] = useState<{
+    color?: string;
+    rarity?: string;
+    icon?: string;
+    title?: string;
+    description?: string;
+  } | null>(null);
   const [showRewardModal, setShowRewardModal] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -98,7 +82,7 @@ const IngredientReviewScreen: React.FC<IngredientReviewScreenProps> = ({
   useEffect(() => {
     if (imageUri !== lastAnalyzedImageUri) {
       setHasAnalyzedImage(false);
-      setLastAnalyzedImageUri(imageUri);
+      setLastAnalyzedImageUri(imageUri || null);
     }
   }, [imageUri, lastAnalyzedImageUri]);
 
@@ -109,7 +93,7 @@ const IngredientReviewScreen: React.FC<IngredientReviewScreenProps> = ({
       if (!user) {
         logger.debug("🔐 Not authenticated, redirecting to login...");
         // Redirect to login screen instead of using demo
-        navigation.navigate("Auth", { screen: "SignIn" });
+        navigation.navigate("Login");
         return;
       } else {
         setHasAnalyzedImage(true); // Prevent re-analysis of same image

@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import { Router, Request, Response } from 'express';
 import { supabase, createAuthenticatedClient } from '../index';
-import { authenticateUser, optionalAuth } from '../middleware/auth';
+import { authenticateUser } from '../middleware/auth';
 import express from 'express';
 import sharp from 'sharp';
 import OpenAI from 'openai';
@@ -53,9 +53,6 @@ async function detectIngredients(imageBuffer: Buffer): Promise<DetectedIngredien
   try {
     console.log('🔍 Starting OpenAI Vision analysis...');
     console.log('🔑 OpenAI API Key present', { hasKey: !!process.env.OPENAI_API_KEY });
-    console.log('🔑 OpenAI API Key preview', {
-      keyPreview: process.env.OPENAI_API_KEY?.substring(0, 15) + '...',
-    });
 
     // Check if OpenAI API key is available
     if (!process.env.OPENAI_API_KEY) {
@@ -569,7 +566,7 @@ router.put('/:scanId/ingredients', authenticateUser, async (req: Request, res: R
 // Also add a new endpoint specifically for mobile app image analysis
 router.post(
   '/analyze',
-  optionalAuth,
+  authenticateUser,
   validateScanInput,
   async (req: express.Request, res: express.Response) => {
     try {

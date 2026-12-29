@@ -1,11 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Animated,
-  Dimensions,
-  Easing} from "react-native";
+import { View, Text, StyleSheet, Animated, Dimensions, Easing } from "react-native";
 import { TrendingUp } from "lucide-react-native";
 import { haptics } from "../utils/haptics";
 
@@ -29,7 +23,7 @@ const XPNotification: React.FC<XPNotificationProps> = ({
   reason,
   currentXP,
   currentLevel,
-  _levelProgress,
+  levelProgress: _levelProgress,
   nextLevelXP,
   onComplete,
   showConfetti = false}) => {

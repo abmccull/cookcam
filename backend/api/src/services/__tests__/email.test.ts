@@ -144,7 +144,7 @@ describe('EmailService', () => {
       });
 
       expect(results).toHaveLength(3);
-      expect(results.every(r => r.success)).toBe(true);
+      expect(results.every((r) => r.success)).toBe(true);
       expect(mockTransporter.sendMail).toHaveBeenCalledTimes(3);
     });
 
@@ -190,9 +190,12 @@ describe('EmailService', () => {
   describe('Email Tracking', () => {
     it('should track email sends in database', async () => {
       mockTransporter.sendMail.mockResolvedValue({ messageId: 'track-123' });
-      (mockSupabase.from as jest.Mock)().insert().select().single.mockResolvedValue({
-        data: { id: 1, message_id: 'track-123' },
-      });
+      (mockSupabase.from as jest.Mock)()
+        .insert()
+        .select()
+        .single.mockResolvedValue({
+          data: { id: 1, message_id: 'track-123' },
+        });
 
       const result = await emailService.sendTrackedEmail({
         to: 'user@example.com',
@@ -213,10 +216,7 @@ describe('EmailService', () => {
     });
 
     it('should handle click tracking', async () => {
-      const url = emailService.generateTrackedUrl(
-        'https://example.com',
-        'track-123'
-      );
+      const url = emailService.generateTrackedUrl('https://example.com', 'track-123');
 
       expect(url).toContain('track=track-123');
     });
@@ -285,12 +285,15 @@ describe('EmailService', () => {
       mockTransporter.sendMail.mockResolvedValue({ messageId: 'queue-msg' });
 
       // Mock pending emails
-      (mockSupabase.from as jest.Mock)().select().eq().mockResolvedValue({
-        data: [
-          { id: 1, to: 'user1@example.com', subject: 'Test 1' },
-          { id: 2, to: 'user2@example.com', subject: 'Test 2' },
-        ],
-      });
+      (mockSupabase.from as jest.Mock)()
+        .select()
+        .eq()
+        .mockResolvedValue({
+          data: [
+            { id: 1, to: 'user1@example.com', subject: 'Test 1' },
+            { id: 2, to: 'user2@example.com', subject: 'Test 2' },
+          ],
+        });
 
       const processed = await emailService.processQueue();
 
@@ -301,9 +304,12 @@ describe('EmailService', () => {
 
   describe('Unsubscribe Handling', () => {
     it('should handle unsubscribe requests', async () => {
-      (mockSupabase.from as jest.Mock)().update().eq().mockResolvedValue({
-        data: { email: 'user@example.com', unsubscribed: true },
-      });
+      (mockSupabase.from as jest.Mock)()
+        .update()
+        .eq()
+        .mockResolvedValue({
+          data: { email: 'user@example.com', unsubscribed: true },
+        });
 
       const result = await emailService.unsubscribe('user@example.com');
 
@@ -311,9 +317,12 @@ describe('EmailService', () => {
     });
 
     it('should check subscription status before sending', async () => {
-      (mockSupabase.from as jest.Mock)().select().eq().single.mockResolvedValue({
-        data: { unsubscribed: true },
-      });
+      (mockSupabase.from as jest.Mock)()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { unsubscribed: true },
+        });
 
       const result = await emailService.sendMarketingEmail({
         email: 'user@example.com',
@@ -345,7 +354,7 @@ describe('EmailService', () => {
   });
 });
 
-// Mock EmailService implementation  
+// Mock EmailService implementation
 class EmailService {
   private transporter: any;
 
@@ -432,12 +441,16 @@ class EmailService {
   }
 
   validateEmails(emails: string[]) {
-    return emails.filter(e => this.isValidEmail(e));
+    return emails.filter((e) => this.isValidEmail(e));
   }
 
   async sendTrackedEmail(data: any) {
     const result = await this.transporter.sendMail(data);
-    await mockSupabase.from('email_logs').insert({ message_id: result.messageId }).select().single();
+    await mockSupabase
+      .from('email_logs')
+      .insert({ message_id: result.messageId })
+      .select()
+      .single();
     return { success: true, tracked: true };
   }
 
@@ -469,11 +482,11 @@ class EmailService {
   async processQueue() {
     const pending = await mockSupabase.from('email_queue').select('*').eq('status', 'pending');
     const emails = pending.data || [];
-    
+
     for (const email of emails) {
       await this.transporter.sendMail(email);
     }
-    
+
     return { count: emails.length };
   }
 
@@ -483,12 +496,16 @@ class EmailService {
   }
 
   async sendMarketingEmail(data: any) {
-    const prefs = await mockSupabase.from('email_preferences').select('*').eq('email', data.email).single();
-    
+    const prefs = await mockSupabase
+      .from('email_preferences')
+      .select('*')
+      .eq('email', data.email)
+      .single();
+
     if (prefs.data?.unsubscribed) {
       return { success: false, reason: 'unsubscribed' };
     }
-    
+
     return this.sendWelcomeEmail(data);
   }
 

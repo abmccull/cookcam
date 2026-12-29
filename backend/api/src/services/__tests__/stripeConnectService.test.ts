@@ -1,5 +1,9 @@
 import { StripeConnectService } from '../stripeConnectService';
-import { createMockSupabaseClient, createMockStripe, mockEnvVars } from '../../__tests__/utils/testHelpers';
+import {
+  createMockSupabaseClient,
+  createMockStripe,
+  mockEnvVars,
+} from '../../__tests__/utils/testHelpers';
 import { mockUsers, mockStripeEvents } from '../../__tests__/utils/mockData';
 
 // Mock external dependencies
@@ -37,10 +41,14 @@ describe('StripeConnectService', () => {
       };
 
       mockStripe.accounts.create.mockResolvedValue(mockAccount);
-      mockSupabaseClient.from().update().eq().mockResolvedValue({
-        data: { ...mockUsers.creator, stripe_account_id: mockAccount.id },
-        error: null,
-      });
+      mockSupabaseClient
+        .from()
+        .update()
+        .eq()
+        .mockResolvedValue({
+          data: { ...mockUsers.creator, stripe_account_id: mockAccount.id },
+          error: null,
+        });
 
       const result = await service.createConnectedAccount(mockUsers.creator.id, {
         business_type: 'individual',
@@ -78,10 +86,14 @@ describe('StripeConnectService', () => {
     it('should handle database update errors', async () => {
       const mockAccount = { id: 'acct_test123' };
       mockStripe.accounts.create.mockResolvedValue(mockAccount);
-      mockSupabaseClient.from().update().eq().mockResolvedValue({
-        data: null,
-        error: { message: 'Database error' },
-      });
+      mockSupabaseClient
+        .from()
+        .update()
+        .eq()
+        .mockResolvedValue({
+          data: null,
+          error: { message: 'Database error' },
+        });
 
       const result = await service.createConnectedAccount(mockUsers.creator.id, {
         business_type: 'individual',
@@ -242,10 +254,16 @@ describe('StripeConnectService', () => {
     });
 
     it('should handle analytics query errors', async () => {
-      mockSupabaseClient.from().select().eq().gte().lte().mockResolvedValue({
-        data: null,
-        error: { message: 'Query failed' },
-      });
+      mockSupabaseClient
+        .from()
+        .select()
+        .eq()
+        .gte()
+        .lte()
+        .mockResolvedValue({
+          data: null,
+          error: { message: 'Query failed' },
+        });
 
       const result = await service.calculateCreatorEarnings(mockUsers.creator.id, {
         start_date: '2024-01-01',

@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  ScrollView,
-  SafeAreaView,
-  ActivityIndicator,
-  Alert,
-  Platform,
-  Linking} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, SafeAreaView, ActivityIndicator, Alert, Platform, Linking } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
 import { RootStackParamList } from '../App';
@@ -29,7 +19,7 @@ const PlanPaywallScreen: React.FC<PlanPaywallScreenProps> = ({ navigation, route
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const [isLoading, setIsLoading] = useState(false);
   const { purchaseSubscription, restorePurchases } = useSubscription();
-  const { _user } = useAuth();
+  const { user: _user } = useAuth();
 
   useEffect(() => {
     analyticsService.track('paywall_viewed', {
@@ -75,7 +65,7 @@ const PlanPaywallScreen: React.FC<PlanPaywallScreenProps> = ({ navigation, route
       
     } catch (error: unknown) {
       analyticsService.track('trial_start_failed', { 
-        error: error?.message || 'unknown',
+        error: error instanceof Error ? error.message : 'unknown',
         plan: selectedPlan 
       });
       Alert.alert(
@@ -117,7 +107,7 @@ const PlanPaywallScreen: React.FC<PlanPaywallScreenProps> = ({ navigation, route
       );
     } catch (error: unknown) {
       analyticsService.track('restore_purchases_failed', {
-        error: error?.message || 'unknown'
+        error: error instanceof Error ? error.message : 'unknown'
       });
       Alert.alert(
         'Restore Failed',

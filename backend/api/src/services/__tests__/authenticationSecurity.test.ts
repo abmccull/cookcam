@@ -146,12 +146,9 @@ class AuthenticationService {
     try {
       this.validateEmail(email);
 
-      const { error } = await this.supabase.auth.resetPasswordForEmail(
-        email.toLowerCase().trim(),
-        {
-          redirectTo: `${process.env.FRONTEND_URL}/reset-password`,
-        }
-      );
+      const { error } = await this.supabase.auth.resetPasswordForEmail(email.toLowerCase().trim(), {
+        redirectTo: `${process.env.FRONTEND_URL}/reset-password`,
+      });
 
       if (error) throw new Error(error.message);
 
@@ -203,7 +200,7 @@ class AuthenticationService {
   async verifyToken(token: string) {
     try {
       const { data, error } = await this.supabase.auth.getUser(token);
-      
+
       if (error || !data.user) {
         throw new Error('Invalid or expired token');
       }
@@ -348,13 +345,17 @@ describe('Authentication & Security Service - Production Ready', () => {
       });
 
       mockSupabase.from().select().eq().single.mockResolvedValue({ data: null });
-      mockSupabase.from().insert().select().single.mockResolvedValue({
-        data: {
-          id: 'new-user-123',
-          email: 'newuser@example.com',
-          name: 'New User',
-        },
-      });
+      mockSupabase
+        .from()
+        .insert()
+        .select()
+        .single.mockResolvedValue({
+          data: {
+            id: 'new-user-123',
+            email: 'newuser@example.com',
+            name: 'New User',
+          },
+        });
 
       const result = await service.registerUser(
         'newuser@example.com',
@@ -368,64 +369,48 @@ describe('Authentication & Security Service - Production Ready', () => {
     });
 
     it('should reject weak passwords', async () => {
-      const result = await service.registerUser(
-        'test@example.com',
-        'weak',
-        'Test User'
-      );
+      const result = await service.registerUser('test@example.com', 'weak', 'Test User');
 
       expect(result.success).toBe(false);
       expect(result.error).toContain('Password must be at least 8 characters');
     });
 
     it('should reject passwords without uppercase letters', async () => {
-      const result = await service.registerUser(
-        'test@example.com',
-        'lowercase123!',
-        'Test User'
-      );
+      const result = await service.registerUser('test@example.com', 'lowercase123!', 'Test User');
 
       expect(result.success).toBe(false);
       expect(result.error).toContain('uppercase letter');
     });
 
     it('should reject passwords without numbers', async () => {
-      const result = await service.registerUser(
-        'test@example.com',
-        'NoNumbers!',
-        'Test User'
-      );
+      const result = await service.registerUser('test@example.com', 'NoNumbers!', 'Test User');
 
       expect(result.success).toBe(false);
       expect(result.error).toContain('one number');
     });
 
     it('should reject passwords without special characters', async () => {
-      const result = await service.registerUser(
-        'test@example.com',
-        'NoSpecial123',
-        'Test User'
-      );
+      const result = await service.registerUser('test@example.com', 'NoSpecial123', 'Test User');
 
       expect(result.success).toBe(false);
       expect(result.error).toContain('special character');
     });
 
     it('should reject invalid email formats', async () => {
-      const result = await service.registerUser(
-        'invalid-email',
-        'ValidPass123!',
-        'Test User'
-      );
+      const result = await service.registerUser('invalid-email', 'ValidPass123!', 'Test User');
 
       expect(result.success).toBe(false);
       expect(result.error).toContain('valid email address');
     });
 
     it('should handle existing user registration attempts', async () => {
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { id: 'existing-user' },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { id: 'existing-user' },
+        });
 
       const result = await service.registerUser(
         'existing@example.com',
@@ -447,9 +432,13 @@ describe('Authentication & Security Service - Production Ready', () => {
       });
 
       mockSupabase.from().select().eq().single.mockResolvedValue({ data: null });
-      mockSupabase.from().insert().select().single.mockResolvedValue({
-        data: { id: 'user-123', email: 'test@example.com' },
-      });
+      mockSupabase
+        .from()
+        .insert()
+        .select()
+        .single.mockResolvedValue({
+          data: { id: 'user-123', email: 'test@example.com' },
+        });
 
       await service.registerUser('  TEST@EXAMPLE.COM  ', 'ValidPass123!', 'Test');
 
@@ -511,9 +500,13 @@ describe('Authentication & Security Service - Production Ready', () => {
         error: null,
       });
 
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { ...mockUsers.free, login_count: 5 },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { ...mockUsers.free, login_count: 5 },
+        });
 
       mockSupabase.from().update().eq.mockResolvedValue({ data: {}, error: null });
 
@@ -595,9 +588,13 @@ describe('Authentication & Security Service - Production Ready', () => {
         error: null,
       });
 
-      mockSupabase.from().select().eq().single.mockResolvedValue({
-        data: { ...mockUsers.free, status: 'suspended' },
-      });
+      mockSupabase
+        .from()
+        .select()
+        .eq()
+        .single.mockResolvedValue({
+          data: { ...mockUsers.free, status: 'suspended' },
+        });
 
       const result = await service.verifyToken('valid-token');
 
@@ -664,15 +661,15 @@ describe('Authentication & Security Service - Production Ready', () => {
       });
 
       mockSupabase.from().select().eq().single.mockResolvedValue({ data: null });
-      mockSupabase.from().insert().select().single.mockResolvedValue({
-        data: { id: 'user-123' },
-      });
+      mockSupabase
+        .from()
+        .insert()
+        .select()
+        .single.mockResolvedValue({
+          data: { id: 'user-123' },
+        });
 
-      await service.registerUser(
-        '  TEST@EXAMPLE.COM  ',
-        'ValidPass123!',
-        '  Test User  '
-      );
+      await service.registerUser('  TEST@EXAMPLE.COM  ', 'ValidPass123!', '  Test User  ');
 
       expect(mockSupabaseAuth.signUp).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -684,9 +681,7 @@ describe('Authentication & Security Service - Production Ready', () => {
 
   describe('Error Handling', () => {
     it('should handle network errors gracefully', async () => {
-      mockSupabaseAuth.signInWithPassword.mockRejectedValue(
-        new Error('Network error')
-      );
+      mockSupabaseAuth.signInWithPassword.mockRejectedValue(new Error('Network error'));
 
       const result = await service.loginUser('test@example.com', 'password');
 
@@ -701,15 +696,13 @@ describe('Authentication & Security Service - Production Ready', () => {
       });
 
       mockSupabase.from().select().eq().single.mockResolvedValue({ data: null });
-      mockSupabase.from().insert().select().single.mockRejectedValue(
-        new Error('Database connection failed')
-      );
+      mockSupabase
+        .from()
+        .insert()
+        .select()
+        .single.mockRejectedValue(new Error('Database connection failed'));
 
-      const result = await service.registerUser(
-        'test@example.com',
-        'ValidPass123!',
-        'Test User'
-      );
+      const result = await service.registerUser('test@example.com', 'ValidPass123!', 'Test User');
 
       expect(result.success).toBe(false);
       expect(result.error).toContain('Database connection failed');

@@ -1,17 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  SafeAreaView,
-  ScrollView,
-  Dimensions,
-  Alert,
-  NativeSyntheticEvent,
-  NativeScrollEvent,
-  FlatList,
-  ActivityIndicator} from "react-native";
+import { View, StyleSheet, Text, TouchableOpacity, SafeAreaView, Dimensions, Alert, NativeSyntheticEvent, NativeScrollEvent, FlatList, ActivityIndicator } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 import { RootStackParamList } from "../App";
@@ -29,7 +17,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const ITEM_HEIGHT = SCREEN_WIDTH + 200; // Adjust height for card + padding
 
 // Mock recipe data for demo
-const generateMockRecipes = (ingredients: unknown[]) => [
+const generateMockRecipes = (ingredients: Array<{ name?: string }>) => [
   {
     id: "1",
     title: "Mediterranean Vegetable Pasta",
@@ -37,7 +25,7 @@ const generateMockRecipes = (ingredients: unknown[]) => [
     cookTime: 25,
     servings: 4,
     difficulty: "Easy",
-    ingredients: ingredients.map((ing) => ing.name),
+    ingredients: ingredients.map((ing) => ing.name || ""),
     image: "https://via.placeholder.com/300x200/FF6B35/FFFFFF?text=Pasta",
     steps: [
       "Dice the tomatoes and onions",
@@ -53,7 +41,7 @@ const generateMockRecipes = (ingredients: unknown[]) => [
     cookTime: 15,
     servings: 3,
     difficulty: "Easy",
-    ingredients: ingredients.map((ing) => ing.name),
+    ingredients: ingredients.map((ing) => ing.name || ""),
     image: "https://via.placeholder.com/300x200/66BB6A/FFFFFF?text=Stir+Fry",
     steps: [
       "Heat oil in a large pan",
@@ -69,7 +57,7 @@ const generateMockRecipes = (ingredients: unknown[]) => [
     cookTime: 35,
     servings: 6,
     difficulty: "Medium",
-    ingredients: ingredients.map((ing) => ing.name),
+    ingredients: ingredients.map((ing) => ing.name || ""),
     image: "https://via.placeholder.com/300x200/2D1B69/FFFFFF?text=Soup",
     steps: [
       "Chop all vegetables evenly",
@@ -82,8 +70,16 @@ const generateMockRecipes = (ingredients: unknown[]) => [
 
 const RecipeCarouselScreen: React.FC<RecipeCarouselScreenProps> = ({
   navigation,
-  _route}) => {
-  const [recipes, setRecipes] = useState<unknown[]>([]);
+  route: _route}) => {
+  const [recipes, setRecipes] = useState<Array<{
+    id: string;
+    title: string;
+    description: string;
+    cookTime: number;
+    servings: number;
+    difficulty: string;
+    ingredients: string[];
+  }>>([]);
   const [_selectedRecipe, setSelectedRecipe] = useState<unknown>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isGenerating, setIsGenerating] = useState(true);
@@ -141,7 +137,7 @@ const RecipeCarouselScreen: React.FC<RecipeCarouselScreenProps> = ({
     generateRecipes();
   }, [tempData.tempScanData]);
 
-  const handleCookNow = (recipe: unknown) => {
+  const handleCookNow = (recipe: { id: string; title: string }) => {
     setSelectedRecipe(recipe);
 
     analyticsService.track('recipe_selected', {
@@ -217,7 +213,15 @@ const RecipeCarouselScreen: React.FC<RecipeCarouselScreenProps> = ({
     );
   }
 
-  const renderRecipe = ({ item: recipe, _index }: { item: unknown; _index: number }) => (
+  const renderRecipe = ({ item: recipe }: { item: {
+    id: string;
+    title: string;
+    description: string;
+    cookTime: number;
+    servings: number;
+    difficulty: string;
+    ingredients: string[];
+  } }) => (
     <View key={recipe.id} style={styles.cardContainer}>
       <View style={styles.recipeCard}>
         <View style={styles.cardHeader}>

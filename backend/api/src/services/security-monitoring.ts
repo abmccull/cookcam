@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { logger } from '../utils/logger';
 import { CacheService } from './cache';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 interface SecurityEvent {
   type:
@@ -31,7 +31,7 @@ interface ThreatPattern {
 
 export class SecurityMonitoringService {
   private cacheService: CacheService;
-  private supabase: ReturnType<typeof createClient> | null = null;
+  private supabase: SupabaseClient | null = null;
   private threatPatterns: ThreatPattern[] = [
     {
       pattern:

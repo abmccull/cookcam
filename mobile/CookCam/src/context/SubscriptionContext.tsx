@@ -5,11 +5,7 @@ import React, {
   useEffect,
   ReactNode} from "react";
 import * as SecureStore from "expo-secure-store";
-import {
-  cookCamApi,
-  SubscriptionTier,
-  UserSubscription,
-  CreatorRevenue} from "../services/cookCamApi";
+import { cookCamApi, SubscriptionTier, UserSubscription, CreatorRevenue } from "../services/cookCamApi";
 import SubscriptionService from "../services/subscriptionService";
 import { useAuth } from "./AuthContext";
 import logger from "../utils/logger";

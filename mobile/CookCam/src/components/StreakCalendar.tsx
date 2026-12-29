@@ -1,14 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Animated,
-  Alert,
-  ActivityIndicator} from "react-native";
-import {Shield, Flame, Lock, Gift, Zap } from "lucide-react-native";
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Animated, Alert, ActivityIndicator } from "react-native";
+import { Shield, Flame, Lock, Gift, Zap } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { useGamification } from "../context/GamificationContext";
 import { useAuth } from "../context/AuthContext";
@@ -40,7 +32,7 @@ interface StreakReward {
 
 const StreakCalendar: React.FC = () => {
   const { user } = useAuth();
-  const { _addXP } = useGamification();
+  const { addXP: _addXP } = useGamification();
   const [streakData, setStreakData] = useState<StreakData | null>(null);
   const [dailyCooks, setDailyCooks] = useState<DailyCook[]>([]);
   const [currentMonth, setCurrentMonth] = useState(new Date());

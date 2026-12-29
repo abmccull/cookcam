@@ -1,188 +1,139 @@
-# 🍳 CookCam - AI-Powered Cooking Game
+# CookCam
 
-[![Production Ready](https://img.shields.io/badge/Production-85%25%20Ready-green.svg)](./docs/status/PRODUCTION_READINESS_FINAL_REPORT.md)
-[![Tech Stack](https://img.shields.io/badge/Stack-Expo%20%2B%20Supabase-blue.svg)](#technology-stack)
-[![Revenue Model](https://img.shields.io/badge/Revenue-%243.99%2Fmonth-purple.svg)](./docs/setup/subscription-setup-guide.md)
+CookCam is an AI cooking companion. The Expo mobile app scans ingredients, generates recipes, and tracks XP, streaks, and creator features. An Express API talks to Supabase, OpenAI, USDA, and Stripe. A static marketing site lives in `website/`.
 
-#coderabbit Badge
-![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/abmccull/cookcam?utm_source=oss&utm_medium=github&utm_campaign=abmccull%2Fcookcam&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)
+This README is the setup path for a new developer.
 
-> Transform cooking into an engaging, gamified experience with AI-powered ingredient scanning and recipe generation.
+## Repository layout
 
-## 🚀 **Quick Start**
+| Path | What it is |
+| --- | --- |
+| `mobile/CookCam` | Expo / React Native app |
+| `backend/api` | Express + TypeScript API |
+| `website` | Static marketing site |
+| `docs/AUDIT-2026-12.md` | December 2026 repository health audit |
 
-Get CookCam running in 15 minutes:
+## Prerequisites
+
+- Node.js 20 or newer
+- npm 10 or newer
+- A Supabase project
+- An OpenAI API key
+- Expo Go or a simulator for the mobile app
+
+## 1. Clone and install
 
 ```bash
-# 1. Setup mobile app (Expo)
-npm run install:mobile
-
-# 2. Setup backend
-npm run install:backend
-
-# 3. Start development
-npm run mobile      # Start Expo development server
-npm run backend     # Start backend (in another terminal)
+git clone https://github.com/abmccull/cookcam.git
+cd cookcam
+npm run install:all
 ```
 
-**👉 [Complete Setup Guide](./docs/setup/QUICK_START.md)**
+`install:all` installs the mobile app (`--legacy-peer-deps`), API, and website.
 
-## ✨ **Key Features**
+## 2. Configure the API
 
-### 🔍 **AI Ingredient Scanning**
-- Snap photos of ingredients
-- AI identifies and lists items
-- Generate instant recipe suggestions
+```bash
+cp backend/api/.env.example backend/api/.env
+```
 
-### 🎮 **Gamification System**
-- **XP & Levels**: 11 ways to earn XP, 10-level progression
-- **Daily Streaks**: Consistency rewards with shield protection
-- **Achievements**: 5 categories with progress tracking
-- **Mystery Boxes**: Rare rewards (70% common, 25% rare, 5% ultra-rare)
+Fill in at least:
 
-### 👥 **Creator Monetization**
-- **5-Tier System**: Sous Chef → Master Chef
-- **Revenue Sharing**: 10% → 30% based on tier  
-- **Recipe Claiming**: 100 XP reward, analytics tracking
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SERVICE_KEY`
+- `OPENAI_API_KEY`
+- `JWT_SECRET` and `JWT_REFRESH_SECRET` (32+ characters)
 
-### 💰 **Subscription Model**
-- $3.99/month with 3-day free trial & $9.99/month Creator Subscription with 3 day free trial
-- Premium features: Unlimited scans, AI recipes, storage
-- iOS & Android in-app purchases
+Optional for local work: `STRIPE_SECRET_KEY`, `USDA_API_KEY`, `REDIS_URL`, `INTERNAL_API_KEY`.
 
-## 🏗️ **Architecture Overview**
+Start the API:
 
-### **Frontend: Expo + React Native 0.79.3**
-- TypeScript for type safety
-- 10 fully implemented screens
-- 30+ custom components
-- Expo managed workflow
-- Hot reload and OTA updates
-- 60 FPS animations
+```bash
+cd backend/api
+npm run dev
+```
 
-### **Backend: Supabase + PostgreSQL**
-- 24-table database schema
-- Row Level Security (RLS)
-- Real-time subscriptions
-- JWT authentication
-- RESTful API design
+The API listens on `PORT` (default `3000`). Health check: `GET /health`.
 
-### **AI Integration**
-- OpenAI GPT for recipe generation
-- Computer vision for ingredient detection
-- USDA Food Data Central integration
+## 3. Configure the mobile app
 
-## 📊 **Current Status: 85% Production Ready**
+```bash
+cp mobile/CookCam/.env.example mobile/CookCam/.env
+```
 
-### ✅ **Complete**
-- Frontend development (React Native app)
-- Database schema (24 tables)
-- Authentication system
-- Subscription infrastructure
-- Legal compliance (GDPR, Privacy Policy)
-- Security implementation
+`mobile/CookCam/app.config.js` reads:
 
-### ⚠️ **Missing (Critical)**
-- 2 environment variables:
-  ```bash
-  SUPABASE_SERVICE_KEY=your_service_key_here
-  JWT_REFRESH_SECRET=your_refresh_secret_here
-  ```
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `API_BASE_URL` (use `http://localhost:3000` on a simulator, or your machine LAN IP on a physical device)
 
-### 🔄 **In Progress**
-- Production deployment
-- App store submissions
-- Final testing
+Also set the matching `EXPO_PUBLIC_*` values from `.env.example`. Some mobile services read those names directly.
 
-**📊 [Detailed Status Report](./docs/status/PRODUCTION_READINESS_FINAL_REPORT.md)**
+Start Expo:
 
-## 📚 **Documentation Hub**
+```bash
+cd mobile/CookCam
+npx expo start
+```
 
-> **[📁 Complete Documentation Index →](./docs/README.md)**
+Then open iOS, Android, or web from the Expo CLI.
 
-### **🚀 Quick Start Links**
-- **[Quick Start Guide](./docs/setup/QUICK_START.md)** - Get running in 15 minutes
-- **[Production Status](./docs/status/PRODUCTION_READINESS_FINAL_REPORT.md)** - Current readiness (85%)
-- **[System Architecture](./docs/technical/CookCam_Complete_System_Analysis.md)** - Technical overview
-- **[User Experience](./docs/user-experience/app_flow_document.md)** - App flow and UX
+## 4. Run the marketing site
 
-### **📁 Documentation Categories**
-- **[🔧 Setup & Deployment](./docs/setup/)** - Development guides, deployment, testing
-- **[🏗️ Technical Architecture](./docs/technical/)** - Database schema, system analysis, integrations  
-- **[📱 User Experience](./docs/user-experience/)** - App flow, UX audit, gamification
-- **[⚖️ Legal & Compliance](./docs/compliance/)** - Privacy policy, GDPR, app store compliance
-- **[🗺️ Planning & Roadmap](./docs/planning/)** - Future phases, enhancements, strategy
-- **[📊 Project Status](./docs/status/)** - Current production readiness status
+```bash
+cd website
+npm run dev
+```
 
-## 🌟 **Key Differentiators**
+`npm run build` copies HTML, CSS, JS, and images into `website/public`.
 
-1. **AI-Powered Ingredient Detection** - Unique computer vision capabilities
-2. **Instant Recipe Generation** - From scan to cooking in seconds  
-3. **Comprehensive Gamification** - XP, levels, streaks, achievements
-4. **Creator Economy** - 5-tier monetization system
-5. **Privacy-First** - Complete GDPR compliance
+## Quality checks
 
-## 📈 **Business Model**
+From the repo root:
 
-### **Revenue Streams**
-- **Subscriptions**: $3.99/month (primary)
-- **Creator Revenue Share**: 10-30% commission
-- **Premium Features**: Advanced AI, unlimited storage
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build:backend
+npm run build:website
+```
 
-### **Target Metrics**
-- **DAU/MAU**: 70%+ (retention)
-- **Average Session**: 15+ minutes
-- **Creator Conversion**: 5%+
-- **Trial→Paid**: 40%+ conversion
+Per package:
 
-## 🛠️ **Technology Stack**
+```bash
+# API
+cd backend/api
+npm run lint
+npm run type-check
+npm run format:check
+npm test -- --coverage=false --forceExit
+npm run build
 
-| Component | Technology | Purpose |
-|-----------|------------|---------|
-| **Mobile** | Expo + React Native 0.79.3 | Cross-platform app |
-| **Language** | TypeScript | Type safety |
-| **Backend** | Supabase | Database + Auth |
-| **Database** | PostgreSQL | Relational data |
-| **AI** | OpenAI GPT-4 | Recipe generation |
-| **Payments** | App Store/Google Play | Subscription billing |
-| **Storage** | Supabase Storage | Image storage |
-| **Analytics** | Built-in tracking | User behavior |
+# Mobile
+cd mobile/CookCam
+npm run lint
+npm run typecheck
+npm test -- --watchAll=false --coverage=false --forceExit
+```
 
-## 🚦 **Next Steps**
+GitHub Actions runs the same install, lint, typecheck, and test steps on pull requests.
 
-### **Immediate (This Week)**
-1. ✅ Complete environment variable setup
-2. 🔄 Deploy to production hosting
-3. 📱 Submit to App Store/Google Play
-4. 🧪 Final testing & QA
+## Common issues
 
-### **Short Term (Next Month)**
-1. 📊 Implement analytics dashboard
-2. 🔔 Add push notifications
-3. 👥 Social features (following, sharing)
-4. 🎯 A/B testing framework
+- **Mobile install peer dependency errors:** use `npm ci --legacy-peer-deps` in `mobile/CookCam`.
+- **API fails on boot:** the process validates env vars before listening. Missing `SUPABASE_URL`, `SUPABASE_ANON_KEY`, or `OPENAI_API_KEY` stops startup.
+- **Physical device cannot reach the API:** `localhost` is the phone, not your computer. Set `API_BASE_URL` to your LAN IP.
+- **Scan endpoint returns 401:** `/api/v1/scan/analyze` now requires a signed-in user.
 
-### **Long Term (3-6 Months)**
-1. 🌍 Social cooking circles
-2. 🤖 Advanced AI personalization
-3. 📚 Recipe collections & books
-4. 🗺️ Territory control game
+## Security notes for local setup
 
-## 🤝 **Contributing**
+- Do not commit `.env` files.
+- The Supabase anon key in `mobile/CookCam/expo.json` is a public client key. Still keep service-role keys on the server only.
+- Checkout success and cancel URLs must use an allowed CookCam host or the `cookcam://` / `exp://` schemes.
 
-This is a production application. For development setup:
+## Further reading
 
-1. Follow the [Quick Start Guide](./docs/setup/QUICK_START.md)
-2. Review the [Architecture Documentation](./docs/technical/CookCam_Complete_System_Analysis.md)
-3. Check the [Database Schema](./docs/technical/database_schema.md)
-
-## 📞 **Support**
-
-- **Development Issues**: Check [Quick Start Guide](./docs/setup/QUICK_START.md)
-- **Production Status**: See [Final Report](./docs/status/PRODUCTION_READINESS_FINAL_REPORT.md)
-- **Legal Questions**: Review [Privacy Policy](./docs/compliance/PRIVACY_POLICY.md)
-
----
-
-**Built with ❤️ for the cooking community**  
-*© 2025 ABM Studios LLC. All rights reserved.*
+- [December 2026 audit](./docs/AUDIT-2026-12.md)
+- [Docs index](./docs/README.md)
